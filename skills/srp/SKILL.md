@@ -1,0 +1,18 @@
+---
+name: srp
+description: Use when deciding where new code belongs, splitting a class or module, or when one class is changed by more than one team.
+---
+
+# Single Responsibility Principle
+
+A module answers to one actor: one team or role that asks for changes to it. The question is never "does this class do one thing" but "who files the ticket when this changes". If two groups can answer, the module needs splitting.
+
+## How to apply
+
+1. For every class or module you add or change, name the actor who requests changes to it.
+2. If a method you are adding serves a different actor than the rest of the class, put it in a new class that shares only plain data with the old one.
+3. If you reach for a helper used by another actor's code, check who owns it, and give your actor its own copy when the needs differ.
+4. Keep any facade free of logic: construct and delegate only.
+5. Run the review checklist in `references/rules.md` before saying the change is done.
+
+Read `references/rules.md` for the full rules, Python examples and exceptions.
