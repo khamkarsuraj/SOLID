@@ -3,3 +3,8 @@
 A module, meaning a source file or a class with the functions and data it owns, answers to exactly one actor: one team or business role that asks for changes to it. SRP is not "a class does one thing". It is "only one group of people can make this class change", because when two groups share a module, one group's change silently breaks the other's behaviour and their edits collide in the same file.
 
 The test: for each public method, ask "who would file the ticket to change this?" If the answers differ, the methods belong in different modules.
+
+## S1: One actor per class
+
+**Rule:** A class or module contains only code whose change requests come from a single actor; if two teams or roles would each ask for changes to the same class, split it so each has its own.
+**Why:** Code owned by two actors means one actor's change can break the other's feature, and two developers edit the same file for unrelated reasons.
