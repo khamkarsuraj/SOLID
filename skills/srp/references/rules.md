@@ -43,3 +43,32 @@ class LabelPrinter:             # owned by Warehouse
 class OrderRepository:          # owned by Platform
     def save(self, order: OrderData) -> None: ...
 ```
+
+**Also covered: facades only construct and delegate.** When a split produces several classes and callers want one entry point, the facade that reunites them may only instantiate the parts and forward calls. It holds no computation, branching or state, because a facade with logic becomes the multi-actor class the split was meant to remove.
+
+Bad:
+```python
+class OrderService:
+    def __init__(self, db):
+        self.pricer, self.repo = OrderPricer(), OrderRepository(db)
+
+    def checkout(self, order):
+        total = self.pricer.total(order)
+        if order.address.country != "US":     # a Finance rule hiding in the facade
+            total *= Decimal("1.2")
+        self.repo.save(order)
+        return total
+```
+
+Good:
+```python
+class OrderService:
+    def __init__(self, db):
+        self.pricer, self.repo = OrderPricer(), OrderRepository(db)
+
+    def total(self, order):
+        return self.pricer.total(order)       # delegate only
+
+    def save(self, order):
+        self.repo.save(order)                 # delegate only
+```
