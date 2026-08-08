@@ -24,3 +24,22 @@ class Order:
     def save(self, db):         # Platform team decides the schema
         db.execute("INSERT INTO orders ...", self.lines)
 ```
+
+Good:
+```python
+@dataclass(frozen=True)
+class OrderData:
+    lines: list[Line]
+    address: Address
+
+class OrderPricer:              # owned by Finance
+    def total(self, order: OrderData) -> Decimal:
+        return sum(l.qty * l.unit_price for l in order.lines)
+
+class LabelPrinter:             # owned by Warehouse
+    def label(self, order: OrderData) -> str:
+        return f"{order.address.name}\n{order.address.street}"
+
+class OrderRepository:          # owned by Platform
+    def save(self, order: OrderData) -> None: ...
+```
