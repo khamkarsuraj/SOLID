@@ -8,3 +8,19 @@ The test: for each public method, ask "who would file the ticket to change this?
 
 **Rule:** A class or module contains only code whose change requests come from a single actor; if two teams or roles would each ask for changes to the same class, split it so each has its own.
 **Why:** Code owned by two actors means one actor's change can break the other's feature, and two developers edit the same file for unrelated reasons.
+
+Bad:
+```python
+class Order:
+    def __init__(self, lines, address):
+        self.lines, self.address = lines, address
+
+    def total(self):            # Finance decides pricing rules
+        return sum(l.qty * l.unit_price for l in self.lines)
+
+    def shipping_label(self):   # Warehouse decides label layout
+        return f"{self.address.name}\n{self.address.street}"
+
+    def save(self, db):         # Platform team decides the schema
+        db.execute("INSERT INTO orders ...", self.lines)
+```
