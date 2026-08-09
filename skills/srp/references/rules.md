@@ -72,3 +72,5 @@ class OrderService:
     def save(self, order):
         self.repo.save(order)                 # delegate only
 ```
+
+**Exceptions:** Throwaway scripts, test helpers and prototypes. Small systems where one team genuinely owns every behaviour of the class, because then there is only one actor and nothing to split.
