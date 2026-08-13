@@ -74,3 +74,8 @@ class OrderService:
 ```
 
 **Exceptions:** Throwaway scripts, test helpers and prototypes. Small systems where one team genuinely owns every behaviour of the class, because then there is only one actor and nothing to split.
+
+## S2: No shared helpers across actors
+
+**Rule:** A helper function may be called only by code that answers to the same actor; if two actors need the same computation, give each its own copy rather than one shared function.
+**Why:** The two computations match by coincidence, not by requirement, and the first tweak for one actor changes the other actor's numbers without anyone noticing.
