@@ -93,3 +93,22 @@ class LabelPrinter:
     def label(self, order):
         return f"Weight: {_billable_weight(order.lines)} kg"   # Warehouse
 ```
+
+Good:
+```python
+def chargeable_kg(lines):
+    """Owner: Finance. Warehouse code must not call this; see declared_kg."""
+    return sum(max(l.weight_kg, 0.5) for l in lines)
+
+def declared_kg(lines):
+    """Owner: Warehouse."""
+    return sum(l.weight_kg for l in lines)
+
+class OrderPricer:
+    def shipping_fee(self, order):
+        return chargeable_kg(order.lines) * RATE_PER_KG
+
+class LabelPrinter:
+    def label(self, order):
+        return f"Weight: {declared_kg(order.lines)} kg"
+```
