@@ -112,3 +112,5 @@ class LabelPrinter:
     def label(self, order):
         return f"Weight: {declared_kg(order.lines)} kg"
 ```
+
+**Exceptions:** Actor-neutral utilities such as date parsing, string formatting and arithmetic that no business actor would ask to change. They live in a utility module that is its own actor.
