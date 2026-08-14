@@ -79,3 +79,17 @@ class OrderService:
 
 **Rule:** A helper function may be called only by code that answers to the same actor; if two actors need the same computation, give each its own copy rather than one shared function.
 **Why:** The two computations match by coincidence, not by requirement, and the first tweak for one actor changes the other actor's numbers without anyone noticing.
+
+Bad:
+```python
+def _billable_weight(lines):
+    return sum(max(l.weight_kg, 0.5) for l in lines)   # 0.5 kg minimum
+
+class OrderPricer:
+    def shipping_fee(self, order):
+        return _billable_weight(order.lines) * RATE_PER_KG   # Finance
+
+class LabelPrinter:
+    def label(self, order):
+        return f"Weight: {_billable_weight(order.lines)} kg"   # Warehouse
+```
