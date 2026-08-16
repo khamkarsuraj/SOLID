@@ -114,3 +114,11 @@ class LabelPrinter:
 ```
 
 **Exceptions:** Actor-neutral utilities such as date parsing, string formatting and arithmetic that no business actor would ask to change. They live in a utility module that is its own actor.
+
+## Review checklist
+
+1. For every public method on a changed class, can you name the single team or role that would request a change to it, and is it the same for all methods?
+2. Does this diff add a method to an existing class whose other methods serve a different actor?
+3. Does any function introduced or modified get called from code serving two different actors, and if so, does its docstring name one owner?
+4. Is any logic (conditionals, arithmetic, state) being added to a class whose job is to delegate to other classes?
+5. Have two unrelated tickets recently touched the same file this diff touches? If so, is that file due for a split?
