@@ -7,6 +7,11 @@ description: Use when deciding where new code belongs, splitting a class or modu
 
 A module answers to one actor: one team or role that asks for changes to it. The question is never "does this class do one thing" but "who files the ticket when this changes". If two groups can answer, the module needs splitting.
 
+## Rules
+
+1. **S1 One actor per class.** A class holds only code whose change requests come from one team or role. Facades only construct and delegate.
+2. **S2 A shared helper must have one owner.** A function used by two actors names its owner, and the other actor gets its own copy when needs diverge.
+
 ## How to apply
 
 1. For every class or module you add or change, name the actor who requests changes to it.
