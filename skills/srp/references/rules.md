@@ -122,3 +122,10 @@ class LabelPrinter:
 3. Does any function introduced or modified get called from code serving two different actors, and if so, does its docstring name one owner?
 4. Is any logic (conditionals, arithmetic, state) being added to a class whose job is to delegate to other classes?
 5. Have two unrelated tickets recently touched the same file this diff touches? If so, is that file due for a split?
+
+## Tooling notes
+
+Neither rule can be checked directly by ruff, pylint or mypy, because "actor" is not visible in code. Partial proxies:
+
+- S1: ruff `TID251` (banned-api) or import-linter contracts can forbid domain packages from importing persistence or HTTP libraries, which catches the "domain class calls the database" case. pylint `R0904` (too-many-public-methods) is a weak smell signal only.
+- S2: no automated check. A reviewer must ask who calls the helper and who owns it.
