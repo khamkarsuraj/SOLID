@@ -75,10 +75,10 @@ class OrderService:
 
 **Exceptions:** Throwaway scripts, test helpers and prototypes. Small systems where one team genuinely owns every behaviour of the class, because then there is only one actor and nothing to split.
 
-## S2: No shared helpers across actors
+## S2: A shared helper must have one owner
 
-**Rule:** A helper function may be called only by code that answers to the same actor; if two actors need the same computation, give each its own copy rather than one shared function.
-**Why:** The two computations match by coincidence, not by requirement, and the first tweak for one actor changes the other actor's numbers without anyone noticing.
+**Rule:** A function called from code serving two different actors has exactly one owning actor, named in its docstring; when the other actor's needs diverge, that actor gets its own copy rather than a parameter or branch in the shared function.
+**Why:** Two actors sharing one function matched by coincidence, and the first change for one actor silently changes the other's results unless ownership is explicit and the split is ready.
 
 Bad:
 ```python
