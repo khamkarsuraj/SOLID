@@ -6,3 +6,13 @@ A module lets you add behaviour by writing new code next to it, not by editing c
 
 **Rule:** Do not select behaviour with `if`/`elif`/`match` on a type tag, kind string or enum when adding a new kind would mean editing that function; dispatch to a class, function or registry entry instead.
 **Why:** A branch-per-kind function is reopened and re-tested every time a kind is added, and every existing kind is put at risk by the edit.
+
+Bad:
+```python
+def shipping_cost(parcel: Parcel, carrier: str) -> float:
+    if carrier == "swift":
+        return 4.0 + 0.5 * parcel.weight_kg
+    elif carrier == "bulk":
+        return 2.0 + 1.1 * parcel.weight_kg
+    raise ValueError(carrier)  # every new carrier edits this function
+```
