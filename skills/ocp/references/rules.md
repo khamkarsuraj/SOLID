@@ -16,3 +16,20 @@ def shipping_cost(parcel: Parcel, carrier: str) -> float:
         return 2.0 + 1.1 * parcel.weight_kg
     raise ValueError(carrier)  # every new carrier edits this function
 ```
+
+Good:
+```python
+class Carrier(Protocol):
+    def cost(self, parcel: Parcel) -> float: ...
+
+class Swift:
+    def cost(self, parcel: Parcel) -> float:
+        return 4.0 + 0.5 * parcel.weight_kg
+
+class Bulk:
+    def cost(self, parcel: Parcel) -> float:
+        return 2.0 + 1.1 * parcel.weight_kg
+
+def shipping_cost(parcel: Parcel, carrier: Carrier) -> float:
+    return carrier.cost(parcel)  # a new carrier is a new class; this never changes
+```
