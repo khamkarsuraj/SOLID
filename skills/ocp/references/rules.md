@@ -33,3 +33,29 @@ class Bulk:
 def shipping_cost(parcel: Parcel, carrier: Carrier) -> float:
     return carrier.cost(parcel)  # a new carrier is a new class; this never changes
 ```
+
+**Also covered: no flag parameters to bolt on a variant.** A boolean or mode parameter added to an existing function so it behaves differently for a new caller is a branch in disguise. Each flag multiplies the paths through code that was already shipped and tested, and every caller that never asked for the flag is exposed to the change. Write a separate function and share the common part.
+
+Bad:
+```python
+def render_label(parcel: Parcel, compact: bool = False, thermal: bool = False) -> bytes:
+    lines = [parcel.address, parcel.tracking_id]
+    if not compact:
+        lines.append(parcel.contents)
+    if thermal:
+        return b"\n".join(l.encode() for l in lines)  # new printer = new flag + new if
+    return pdf_from_lines(lines)
+```
+
+Good:
+```python
+def label_lines(parcel: Parcel) -> list[str]:
+    return [parcel.address, parcel.tracking_id, parcel.contents]
+
+def render_pdf_label(parcel: Parcel) -> bytes:
+    return pdf_from_lines(label_lines(parcel))
+
+def render_thermal_label(parcel: Parcel) -> bytes:
+    return b"\n".join(l.encode() for l in label_lines(parcel)[:2])
+# a new printer is a new render_* function that reuses label_lines
+```
