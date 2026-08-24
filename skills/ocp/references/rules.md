@@ -59,3 +59,5 @@ def render_thermal_label(parcel: Parcel) -> bytes:
     return b"\n".join(l.encode() for l in label_lines(parcel)[:2])
 # a new printer is a new render_* function that reuses label_lines
 ```
+
+**Exceptions:** Matching over a closed set that cannot grow (weekdays, HTTP methods, a finite state machine). A branch with exactly two cases and no third in sight; do not build a registry for a variant that does not exist yet. A flag that is an input to one behaviour rather than a selector between behaviours, such as `dry_run=True` on a command or `strict=True` on a parser.
