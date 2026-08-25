@@ -61,3 +61,8 @@ def render_thermal_label(parcel: Parcel) -> bytes:
 ```
 
 **Exceptions:** Matching over a closed set that cannot grow (weekdays, HTTP methods, a finite state machine). A branch with exactly two cases and no third in sight; do not build a registry for a variant that does not exist yet. A flag that is an input to one behaviour rather than a selector between behaviours, such as `dry_run=True` on a command or `strict=True` on a parser.
+
+## O2: Cross a boundary through a narrow request type
+
+**Rule:** An entry point (HTTP handler, CLI command, message consumer) imports only the use-case interface and its plain request and response types; it never constructs or inspects the policy module's internal entities.
+**Why:** If callers reach past the interface into internals, every rename or restructuring inside the policy ripples out to every caller, and the "closed" module is reopened from outside.
