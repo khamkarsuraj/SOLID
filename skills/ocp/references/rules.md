@@ -66,3 +66,14 @@ def render_thermal_label(parcel: Parcel) -> bytes:
 
 **Rule:** An entry point (HTTP handler, CLI command, message consumer) imports only the use-case interface and its plain request and response types; it never constructs or inspects the policy module's internal entities.
 **Why:** If callers reach past the interface into internals, every rename or restructuring inside the policy ripples out to every caller, and the "closed" module is reopened from outside.
+
+Bad:
+```python
+# web/handlers.py
+from fulfillment.dispatch import Dispatcher
+from fulfillment.entities import Address, Order, Parcel  # reaching into internals
+
+def handle_dispatch(payload: dict) -> None:
+    order = Order(Address(payload["street"], payload["zip"]), Parcel(payload["kg"]))
+    Dispatcher().run(order)  # renaming Address now breaks the web layer
+```
