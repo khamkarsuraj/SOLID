@@ -94,3 +94,5 @@ class DispatchUseCase(Protocol):
 def handle_dispatch(payload: dict, use_case: DispatchUseCase) -> None:
     use_case.run(DispatchRequest(payload["street"], payload["zip"], payload["kg"]))
 ```
+
+**Exceptions:** Single-module scripts and prototypes where there is no boundary to protect. Tests may construct internal entities directly.
