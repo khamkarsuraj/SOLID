@@ -77,3 +77,20 @@ def handle_dispatch(payload: dict) -> None:
     order = Order(Address(payload["street"], payload["zip"]), Parcel(payload["kg"]))
     Dispatcher().run(order)  # renaming Address now breaks the web layer
 ```
+
+Good:
+```python
+# fulfillment/boundary.py
+@dataclass(frozen=True)
+class DispatchRequest:
+    street: str
+    zip: str
+    kg: float
+
+class DispatchUseCase(Protocol):
+    def run(self, req: DispatchRequest) -> None: ...
+
+# web/handlers.py  (knows the request shape and the use case, nothing else)
+def handle_dispatch(payload: dict, use_case: DispatchUseCase) -> None:
+    use_case.run(DispatchRequest(payload["street"], payload["zip"], payload["kg"]))
+```
