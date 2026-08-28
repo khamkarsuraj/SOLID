@@ -103,3 +103,8 @@ def handle_dispatch(payload: dict, use_case: DispatchUseCase) -> None:
 2. Does this diff add a boolean or mode parameter to a function that already had callers?
 3. Does an entry point (handler, command, consumer) import entity classes from inside the policy package rather than a request or response type?
 4. Could the behaviour added here have been added without touching any existing file other than wiring or registration?
+
+## Tooling notes
+
+- O1: ruff `FBT001` and `FBT002` (flake8-boolean-trap) flag boolean positional and default parameters, which catches most flag-parameter additions. pylint `R0912` and ruff `PLR0912` (too-many-branches) flag long branch chains, a proxy rather than a direct check. mypy with `Protocol` types verifies that each implementation satisfies the interface.
+- O2: ruff `TID251` (banned-api) can ban `*.entities` imports inside the entry-point package. Otherwise this needs a human reviewer.
