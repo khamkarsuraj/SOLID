@@ -7,6 +7,11 @@ description: Use when adding a new variant, kind, provider, format or channel to
 
 New behaviour is added by writing new code, not by editing code that already works. Dependencies point toward the code you want to protect, so business rules never depend on the details around them.
 
+## Rules
+
+1. **O1 New variant, new code, not a new branch.** No `if`/`elif`/`match` on a kind tag, and no flag parameter, where a new kind would mean editing the function.
+2. **O2 Cross a boundary through a narrow request type.** Entry points import the use-case interface and plain request and response types, never internal entities.
+
 ## How to apply
 
 1. When adding a variant, look for an existing `if`/`elif`/`match` on a kind, or a function that would gain a flag parameter. Add a class, function or registry entry instead.
