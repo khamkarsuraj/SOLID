@@ -96,3 +96,10 @@ def handle_dispatch(payload: dict, use_case: DispatchUseCase) -> None:
 ```
 
 **Exceptions:** Single-module scripts and prototypes where there is no boundary to protect. Tests may construct internal entities directly.
+
+## Review checklist
+
+1. Does this diff add a new kind, format, provider or channel by editing an existing `if`/`elif`/`match` instead of adding a new class, function or registry entry?
+2. Does this diff add a boolean or mode parameter to a function that already had callers?
+3. Does an entry point (handler, command, consumer) import entity classes from inside the policy package rather than a request or response type?
+4. Could the behaviour added here have been added without touching any existing file other than wiring or registration?
