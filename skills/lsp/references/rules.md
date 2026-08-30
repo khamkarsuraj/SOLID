@@ -1,3 +1,8 @@
 # Liskov Substitution Principle (LSP)
 
 Any implementation of an interface, whether a subclass, a duck-typed class that shares the method names, or a service behind the same API, must work correctly in every place the base is expected, without the caller checking which one it received. The symptom of a violation is a caller that needs an `isinstance` check, a URL-prefix check or a special case per implementation. The fix belongs in the implementation or the interface, never in the caller.
+
+## L1: Callers never branch on the concrete implementation
+
+**Rule:** Code that takes an interface must not inspect which implementation it got (`isinstance`, `type()`, `hasattr`, class name, URL prefix or vendor name) to decide what to do.
+**Why:** Every such branch is proof the implementations are not interchangeable, and each new implementation will force another branch in every caller.
