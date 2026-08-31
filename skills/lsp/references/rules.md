@@ -34,3 +34,5 @@ class EmailChannel:
 def notify(channel: Channel, user: User, text: str) -> None:
     channel.send(user, text)
 ```
+
+**Exceptions:** A factory or registry that builds the implementation from configuration, and serialization code whose whole job is dispatching on type. Both sit at a single boundary; the rest of the code still sees only the interface.
