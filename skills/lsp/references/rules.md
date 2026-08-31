@@ -55,3 +55,12 @@ class CloudStorage(Storage):
         self._client.upload(key, data)
         return None                    # drops the promised URL
 ```
+
+Good:
+```python
+class CloudStorage(Storage):
+    def put(self, key: str, data: bytes) -> str:
+        safe_key = key.replace("/", "__")   # absorb the vendor limit here
+        self._client.upload(safe_key, data)
+        return f"https://{self._bucket}/{safe_key}"
+```
