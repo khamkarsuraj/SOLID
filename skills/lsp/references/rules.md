@@ -17,3 +17,20 @@ def notify(channel, user, text):
     else:
         channel.send(user, text)
 ```
+
+Good:
+```python
+class Channel(Protocol):
+    def send(self, user: User, text: str) -> None: ...
+
+class SmsChannel:
+    def send(self, user: User, text: str) -> None:
+        self._gateway.push(user.phone, text[:160])
+
+class EmailChannel:
+    def send(self, user: User, text: str) -> None:
+        self._smtp.deliver(user.email, subject="Update", body=text)
+
+def notify(channel: Channel, user: User, text: str) -> None:
+    channel.send(user, text)
+```
