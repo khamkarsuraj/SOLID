@@ -6,3 +6,14 @@ Any implementation of an interface, whether a subclass, a duck-typed class that 
 
 **Rule:** Code that takes an interface must not inspect which implementation it got (`isinstance`, `type()`, `hasattr`, class name, URL prefix or vendor name) to decide what to do.
 **Why:** Every such branch is proof the implementations are not interchangeable, and each new implementation will force another branch in every caller.
+
+Bad:
+```python
+def notify(channel, user, text):
+    if isinstance(channel, SmsChannel):
+        channel.send(user.phone, text[:160])
+    elif isinstance(channel, EmailChannel):
+        channel.send(user.email, text, subject="Update")
+    else:
+        channel.send(user, text)
+```
