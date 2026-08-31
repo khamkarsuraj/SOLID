@@ -41,3 +41,17 @@ def notify(channel: Channel, user: User, text: str) -> None:
 
 **Rule:** An override must not reject inputs the base method accepts, return a narrower or optional result where the base guarantees a value, or raise exception types the base does not document.
 **Why:** Callers are written against the base's contract, so any tightening of inputs or loosening of outputs breaks them only at runtime and only for one implementation.
+
+Bad:
+```python
+class Storage:
+    def put(self, key: str, data: bytes) -> str:
+        """Store data under key; return a URL that serves it."""
+
+class CloudStorage(Storage):
+    def put(self, key: str, data: bytes) -> str | None:
+        if "/" in key:                 # rejects keys the base accepts
+            raise ValueError("no slashes")
+        self._client.upload(key, data)
+        return None                    # drops the promised URL
+```
