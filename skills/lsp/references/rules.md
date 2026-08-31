@@ -36,3 +36,8 @@ def notify(channel: Channel, user: User, text: str) -> None:
 ```
 
 **Exceptions:** A factory or registry that builds the implementation from configuration, and serialization code whose whole job is dispatching on type. Both sit at a single boundary; the rest of the code still sees only the interface.
+
+## L2: An override honors the base contract, and a shared test suite proves it
+
+**Rule:** An override must not reject inputs the base method accepts, return a narrower or optional result where the base guarantees a value, or raise exception types the base does not document.
+**Why:** Callers are written against the base's contract, so any tightening of inputs or loosening of outputs breaks them only at runtime and only for one implementation.
