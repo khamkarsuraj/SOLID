@@ -64,3 +64,30 @@ class CloudStorage(Storage):
         self._client.upload(safe_key, data)
         return f"https://{self._bucket}/{safe_key}"
 ```
+
+**Also covered: one contract test suite runs against every implementation.** Substitutability is a behavioural claim, and the only way to know all implementations make the same promise is to check them with the same tests. Write the behaviour callers rely on once, parametrized over every implementation, so a new implementation cannot ship without passing what the others pass.
+
+Bad:
+```python
+def test_local_storage_roundtrip(tmp_path):
+    s = LocalStorage(tmp_path)
+    url = s.put("a.txt", b"hi")
+    assert url.startswith("file://")
+
+# CloudStorage has its own test with different assertions,
+# and InMemoryStorage has none.
+```
+
+Good:
+```python
+@pytest.fixture(params=[LocalStorage, CloudStorage, InMemoryStorage])
+def storage(request, tmp_path):
+    return request.param.for_tests(tmp_path)
+
+def test_put_returns_url_that_serves_the_data(storage):
+    url = storage.put("docs/a.txt", b"hi")
+    assert storage.fetch(url) == b"hi"
+
+def test_put_accepts_nested_keys(storage):
+    assert storage.put("a/b/c.txt", b"x")
+```
