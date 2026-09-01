@@ -91,3 +91,5 @@ def test_put_returns_url_that_serves_the_data(storage):
 def test_put_accepts_nested_keys(storage):
     assert storage.put("a/b/c.txt", b"x")
 ```
+
+**Exceptions:** None for the contract itself. If a vendor or backend genuinely cannot meet it, change the interface for everyone rather than quietly diverging in one implementation. The shared test suite may wait in scripts and prototypes that have a single implementation; add it the moment a second one appears.
