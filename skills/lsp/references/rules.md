@@ -100,6 +100,7 @@ def test_put_accepts_nested_keys(storage):
 2. Does any override declare stricter parameter types, a wider or optional return type, or raise exceptions the base method does not?
 3. When this diff adds a new implementation of an existing interface, does it run through the same contract tests as the existing ones?
 4. When this diff adds a special case for one backend, vendor or subclass, could that logic move inside the implementation instead?
+5. Does any concrete class satisfy an interface method with `NotImplementedError`, `pass` or a placeholder value? That is rule I1 in the `isp` skill; point the author there.
 
 ## Tooling notes
 
