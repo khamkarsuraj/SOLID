@@ -93,3 +93,10 @@ def test_put_accepts_nested_keys(storage):
 ```
 
 **Exceptions:** None for the contract itself. If a vendor or backend genuinely cannot meet it, change the interface for everyone rather than quietly diverging in one implementation. The shared test suite may wait in scripts and prototypes that have a single implementation; add it the moment a second one appears.
+
+## Review checklist
+
+1. Does any function that takes an interface check `isinstance`, `type()`, `hasattr`, a class name or a vendor string before calling it?
+2. Does any override declare stricter parameter types, a wider or optional return type, or raise exceptions the base method does not?
+3. When this diff adds a new implementation of an existing interface, does it run through the same contract tests as the existing ones?
+4. When this diff adds a special case for one backend, vendor or subclass, could that logic move inside the implementation instead?
