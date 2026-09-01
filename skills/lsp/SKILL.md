@@ -7,6 +7,11 @@ description: Use when writing a subclass, implementing a Protocol or ABC, adding
 
 Every implementation of an interface must work wherever the interface is expected, without the caller checking which one it got. A caller with an `isinstance` branch or a per-vendor special case is the symptom; the fix goes in the implementation or the interface.
 
+## Rules
+
+1. **L1 Callers never branch on the concrete implementation.** No `isinstance`, `type()`, `hasattr`, class name or vendor string checks.
+2. **L2 An override honors the base contract, and a shared test suite proves it.** No stricter inputs, no optional returns, no new exception types; one contract test suite runs over every implementation.
+
 ## How to apply
 
 1. When a caller needs to know which implementation it has, move that knowledge into the implementation or change the interface for everyone.
