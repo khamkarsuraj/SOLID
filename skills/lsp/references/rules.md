@@ -100,3 +100,10 @@ def test_put_accepts_nested_keys(storage):
 2. Does any override declare stricter parameter types, a wider or optional return type, or raise exceptions the base method does not?
 3. When this diff adds a new implementation of an existing interface, does it run through the same contract tests as the existing ones?
 4. When this diff adds a special case for one backend, vendor or subclass, could that logic move inside the implementation instead?
+
+## Tooling notes
+
+- mypy and pyright enforce the typed half of L2: an override with incompatible parameter or return types is reported as an incompatible override. They do not see stricter runtime validation or new exception types.
+- pylint `W0221` (arguments-differ) and `W0222` (signature-differs) catch overrides that change the parameter list.
+- ruff has no rule for `isinstance` branching. A plain grep for `isinstance(` outside factories and serializers is a practical stand-in for L1.
+- The contract-test half of L2 cannot be linted; it is a review-time check.
