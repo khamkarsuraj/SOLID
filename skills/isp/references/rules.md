@@ -35,3 +35,37 @@ class ReceiptPrinter:
         charge = self._lookup.get_charge(order_id)
         return f"Paid {charge.amount} on {charge.date}"
 ```
+
+**Also covered: no stub implementations.** If a class would have to satisfy an interface method with `raise NotImplementedError`, `pass` or a silent `return None`, the interface is too wide. Split it so the class only promises what it can do. A stub turns a type-checker guarantee into a runtime surprise, and it is the clearest sign that one interface is serving two kinds of client.
+
+Bad:
+```python
+class Sensor(ABC):
+    @abstractmethod
+    def read_temperature(self) -> float: ...
+    @abstractmethod
+    def read_humidity(self) -> float: ...
+
+class Thermometer(Sensor):
+    def read_temperature(self) -> float:
+        return self._probe.celsius()
+    def read_humidity(self) -> float:
+        raise NotImplementedError("this device has no humidity probe")
+```
+
+Good:
+```python
+class TemperatureSource(Protocol):
+    def read_temperature(self) -> float: ...
+
+class HumiditySource(Protocol):
+    def read_humidity(self) -> float: ...
+
+class Thermometer:  # satisfies TemperatureSource only
+    def read_temperature(self) -> float:
+        return self._probe.celsius()
+
+class ClimateProbe:  # satisfies both; callers ask for the one they need
+    def read_temperature(self) -> float: ...
+    def read_humidity(self) -> float: ...
+```
