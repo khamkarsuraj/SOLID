@@ -6,3 +6,16 @@ A piece of code should not be forced to depend on operations, types or packages 
 
 **Rule:** When a class or function takes a collaborator as a parameter, annotate it with a `typing.Protocol` that lists only the methods that class or function actually calls, not the concrete class or a wide base class.
 **Why:** The consumer then depends on one or two method signatures instead of a whole class, so changes to unrelated methods cannot break it and tests can pass a tiny fake.
+
+Bad:
+```python
+from billing.gateway import PaymentGateway  # 14 methods, needs an HTTP client to construct
+
+class ReceiptPrinter:
+    def __init__(self, gateway: PaymentGateway) -> None:
+        self._gateway = gateway
+
+    def print_receipt(self, order_id: str) -> str:
+        charge = self._gateway.get_charge(order_id)  # the only method used
+        return f"Paid {charge.amount} on {charge.date}"
+```
