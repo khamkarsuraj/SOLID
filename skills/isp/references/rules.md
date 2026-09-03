@@ -19,3 +19,19 @@ class ReceiptPrinter:
         charge = self._gateway.get_charge(order_id)  # the only method used
         return f"Paid {charge.amount} on {charge.date}"
 ```
+
+Good:
+```python
+from typing import Protocol
+
+class ChargeLookup(Protocol):
+    def get_charge(self, order_id: str) -> Charge: ...
+
+class ReceiptPrinter:
+    def __init__(self, lookup: ChargeLookup) -> None:
+        self._lookup = lookup
+
+    def print_receipt(self, order_id: str) -> str:
+        charge = self._lookup.get_charge(order_id)
+        return f"Paid {charge.amount} on {charge.date}"
+```
