@@ -76,3 +76,15 @@ class ClimateProbe:  # satisfies both; callers ask for the one they need
 
 **Rule:** The public functions and classes of a non-adapter module must not accept or return framework or driver objects (ORM sessions, database cursors, HTTP request and response objects, cloud SDK clients); convert to plain values, dataclasses or a narrow Protocol at the edge of the module.
 **Why:** A framework type in a signature forces every caller, and every caller's tests, to install, configure and track changes in a library they never wanted.
+
+Bad:
+```python
+# inventory/service.py
+from sqlalchemy.orm import Session
+from inventory.models import ItemRow
+
+def low_stock(session: Session) -> list[ItemRow]:
+    return session.query(ItemRow).filter(ItemRow.qty < 5).all()
+
+# reports/weekly.py now needs SQLAlchemy configured just to call low_stock()
+```
