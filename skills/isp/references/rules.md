@@ -88,3 +88,18 @@ def low_stock(session: Session) -> list[ItemRow]:
 
 # reports/weekly.py now needs SQLAlchemy configured just to call low_stock()
 ```
+
+Good:
+```python
+# inventory/service.py  (no SQLAlchemy import; inventory/db.py has the only one)
+@dataclass(frozen=True)
+class StockLevel:
+    sku: str
+    qty: int
+
+class StockReader(Protocol):
+    def items_below(self, threshold: int) -> list[StockLevel]: ...
+
+def low_stock(reader: StockReader) -> list[StockLevel]:
+    return reader.items_below(5)
+```
