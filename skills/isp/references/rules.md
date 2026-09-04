@@ -71,3 +71,8 @@ class ClimateProbe:  # satisfies both; callers ask for the one they need
 ```
 
 **Exceptions:** Value objects and plain data (dataclasses, `str`, `dict`) are not collaborators; annotate them directly. Skip the Protocol when the consumer genuinely uses most of the concrete class's public surface. A method whose contract explicitly allows an "unsupported" outcome, such as returning an empty list or `None`, is a real implementation and not a stub, provided every caller handles that outcome.
+
+## I2: Keep framework types and heavy imports out of shared modules
+
+**Rule:** The public functions and classes of a non-adapter module must not accept or return framework or driver objects (ORM sessions, database cursors, HTTP request and response objects, cloud SDK clients); convert to plain values, dataclasses or a narrow Protocol at the edge of the module.
+**Why:** A framework type in a signature forces every caller, and every caller's tests, to install, configure and track changes in a library they never wanted.
