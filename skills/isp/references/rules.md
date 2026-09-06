@@ -103,3 +103,33 @@ class StockReader(Protocol):
 def low_stock(reader: StockReader) -> list[StockLevel]:
     return reader.items_below(5)
 ```
+
+**Also covered: do not import a heavy package at module level for one function.** When only one function in a module needs a framework, SDK, driver or large library, every importer of the module pays the import cost, the install requirement and the failure modes of that package. Move the function into its own module, or if the import is needed only for an annotation, put it under `if TYPE_CHECKING:`.
+
+Bad:
+```python
+# shipping/labels.py
+import boto3  # every importer of label_text() now loads botocore and AWS config
+
+def label_text(order: Order) -> str:
+    return f"{order.name}\n{order.street}\n{order.city}"
+
+def upload_label(order: Order) -> None:
+    body = label_text(order).encode()
+    boto3.client("s3").put_object(Bucket="labels", Key=order.id, Body=body)
+```
+
+Good:
+```python
+# shipping/labels.py  (no third-party imports)
+def label_text(order: Order) -> str:
+    return f"{order.name}\n{order.street}\n{order.city}"
+
+# shipping/label_storage.py  (the only module that imports boto3)
+import boto3
+from shipping.labels import label_text
+
+def upload_label(order: Order) -> None:
+    body = label_text(order).encode()
+    boto3.client("s3").put_object(Bucket="labels", Key=order.id, Body=body)
+```
