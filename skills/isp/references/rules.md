@@ -133,3 +133,5 @@ def upload_label(order: Order) -> None:
     body = label_text(order).encode()
     boto3.client("s3").put_object(Bucket="labels", Key=order.id, Body=body)
 ```
+
+**Exceptions:** Adapter modules whose whole job is to wrap one framework (`inventory/db.py`, `api/routes.py`) legitimately expose that framework's types; the rule applies to everything behind them. Standard-library modules and small pure-Python utilities are not heavy. Scripts and one-file tools that nobody imports may ignore the import half of this rule.
