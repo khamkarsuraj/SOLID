@@ -135,3 +135,11 @@ def upload_label(order: Order) -> None:
 ```
 
 **Exceptions:** Adapter modules whose whole job is to wrap one framework (`inventory/db.py`, `api/routes.py`) legitimately expose that framework's types; the rule applies to everything behind them. Standard-library modules and small pure-Python utilities are not heavy. Scripts and one-file tools that nobody imports may ignore the import half of this rule.
+
+## Review checklist
+
+1. Does every new collaborator parameter use a Protocol whose methods are all called by the code that receives it?
+2. Does any class in the diff satisfy an interface with `raise NotImplementedError`, `pass` or an empty body?
+3. Does a public signature in a non-adapter module mention an ORM, driver, HTTP or SDK type?
+4. Did the diff add a framework or large-library import to a module that most callers use for something unrelated?
+5. If a test double had to be updated, was it because the interface grew methods the code under test never calls?
