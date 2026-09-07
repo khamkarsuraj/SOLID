@@ -143,3 +143,8 @@ def upload_label(order: Order) -> None:
 3. Does a public signature in a non-adapter module mention an ORM, driver, HTTP or SDK type?
 4. Did the diff add a framework or large-library import to a module that most callers use for something unrelated?
 5. If a test double had to be updated, was it because the interface grew methods the code under test never calls?
+
+## Tooling notes
+
+- I1: mypy and pyright check structural conformance to `Protocol` types, so an implementation or fake missing a method fails type-checking. Nothing flags "you used a concrete class where a Protocol would do"; that stays a review question. No ruff or pylint rule catches `raise NotImplementedError` inside a concrete override; a `grep -rn "raise NotImplementedError"` excluding base classes is a cheap stand-in.
+- I2: ruff `TC001` to `TC003` (flake8-type-checking) move imports used only in annotations under `if TYPE_CHECKING:`. For "module X must not import package Y", use import-linter with a `forbidden` contract. Note that ruff `PLC0415` complains about function-local imports, so prefer the split-module fix over local imports when that rule is enabled.
