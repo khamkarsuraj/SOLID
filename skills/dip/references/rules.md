@@ -1,0 +1,3 @@
+# Dependency Inversion Principle (DIP)
+
+The code that holds your business rules never imports the code that talks to databases, networks, files or third-party services. Instead the business code declares the small interface it needs, and the infrastructure code imports that interface and implements it. At runtime control still flows from the business rules down into the infrastructure, but the source-code dependency now points the other way, which is the "inversion". Concrete objects are created in exactly one place at the edge of the program, a `main()` or a factory, and handed in from there.
