@@ -7,6 +7,11 @@ description: Use when declaring a parameter type for a collaborator, writing a P
 
 Code must not depend on operations, types or packages it does not use. A wide dependency costs rebuilds, bloated test doubles and, at the architecture level, inheriting a framework or database you never wanted.
 
+## Rules
+
+1. **I1 Depend on a Protocol listing only what you call.** If an implementation would need a stub method, split the interface.
+2. **I2 Keep framework types and heavy imports out of shared modules.** No ORM, driver, HTTP or SDK types in public signatures outside adapters; no module-level heavy import for one function.
+
 ## How to apply
 
 1. Type each collaborator parameter with a Protocol that lists only the methods you call.
