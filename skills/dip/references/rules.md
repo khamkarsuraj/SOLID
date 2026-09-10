@@ -6,3 +6,15 @@ The code that holds your business rules never imports the code that talks to dat
 
 **Rule:** A class containing business logic receives every volatile collaborator (database, HTTP client, message queue, mailer, clock, payment gateway) as a constructor argument annotated with a `typing.Protocol` or `abc.ABC`, never by calling the concrete class itself in `__init__` or in a method.
 **Why:** Constructing a collaborator inside the class hard-wires that one implementation, so the class cannot be tested or redeployed without it.
+
+Bad:
+```python
+from inventory.adapters.postgres import PostgresStockTable
+
+class RestockPlanner:
+    def __init__(self) -> None:
+        self._stock = PostgresStockTable(dsn="postgres://prod")
+
+    def items_below_threshold(self, threshold: int) -> list[str]:
+        return [row.sku for row in self._stock.all() if row.qty < threshold]
+```
