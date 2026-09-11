@@ -18,3 +18,20 @@ class RestockPlanner:
     def items_below_threshold(self, threshold: int) -> list[str]:
         return [row.sku for row in self._stock.all() if row.qty < threshold]
 ```
+
+Good:
+```python
+class StockRow(Protocol):
+    sku: str
+    qty: int
+
+class StockSource(Protocol):
+    def all(self) -> list[StockRow]: ...
+
+class RestockPlanner:
+    def __init__(self, stock: StockSource) -> None:
+        self._stock = stock
+
+    def items_below_threshold(self, threshold: int) -> list[str]:
+        return [row.sku for row in self._stock.all() if row.qty < threshold]
+```
