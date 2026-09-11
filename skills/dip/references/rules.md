@@ -35,3 +35,35 @@ class RestockPlanner:
     def items_below_threshold(self, threshold: int) -> list[str]:
         return [row.sku for row in self._stock.all() if row.qty < threshold]
 ```
+
+**Also covered: concrete objects are built in one composition root.** Concrete implementations of the Protocols are instantiated and wired together in a single entry-point module (`main.py`, `app.py`, a CLI command or a dedicated factory module), and every other module receives them as arguments. No business module reads a global, calls a `get_db()`-style singleton or instantiates an adapter to obtain a dependency. Keeping every `SomethingImpl(...)` call in one file means swapping an implementation is a one-line change in one place.
+
+Bad:
+```python
+# notifications/digest.py
+from notifications.adapters.sendgrid import SendGridMailer
+from notifications.adapters.sqlite_repo import SqliteSubscriberRepo
+
+_mailer = SendGridMailer(api_key="...")        # module-level global
+
+def send_daily_digest() -> None:
+    repo = SqliteSubscriberRepo("subs.db")     # created inside the use case
+    for sub in repo.active():
+        _mailer.send(sub.email, "Your digest")
+```
+
+Good:
+```python
+# notifications/digest.py  (no concrete names anywhere)
+def send_daily_digest(repo: SubscriberRepo, mailer: Mailer) -> None:
+    for sub in repo.active():
+        mailer.send(sub.email, "Your digest")
+
+# main.py  (the only module allowed to name concrete adapters)
+from notifications.adapters.sendgrid import SendGridMailer
+from notifications.adapters.sqlite_repo import SqliteSubscriberRepo
+from notifications.digest import send_daily_digest
+
+def main() -> None:
+    send_daily_digest(SqliteSubscriberRepo("subs.db"), SendGridMailer(api_key="..."))
+```
