@@ -67,3 +67,5 @@ from notifications.digest import send_daily_digest
 def main() -> None:
     send_daily_digest(SqliteSubscriberRepo("subs.db"), SendGridMailer(api_key="..."))
 ```
+
+**Exceptions:** Value objects and pure helpers (`Decimal`, dataclass models, a `Money` type) may be constructed inline; they are stable and carry no I/O. A framework's own wiring hook (a Flask app factory, FastAPI `Depends`, Django `AppConfig.ready`) counts as the composition root. Throwaway scripts, test code and prototypes may construct and wire concrete collaborators directly.
