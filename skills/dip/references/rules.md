@@ -69,3 +69,8 @@ def main() -> None:
 ```
 
 **Exceptions:** Value objects and pure helpers (`Decimal`, dataclass models, a `Money` type) may be constructed inline; they are stable and carry no I/O. A framework's own wiring hook (a Flask app factory, FastAPI `Depends`, Django `AppConfig.ready`) counts as the composition root. Throwaway scripts, test code and prototypes may construct and wire concrete collaborators directly.
+
+## D2: No source dependency on volatile concretions
+
+**Rule:** A module in the domain or application layer must not import I/O or vendor packages (`requests`, `httpx`, `boto3`, `sqlalchemy`, `psycopg`, `redis`, `smtplib`, `pika`, an ORM model) nor any module from the project's own adapters or infrastructure package; the Protocol the domain needs is defined inside the domain package, and the adapter imports it from there.
+**Why:** An import is a compile-time dependency, so one `import boto3` in a policy module ties every test, deployment and refactor of that policy to the vendor SDK.
