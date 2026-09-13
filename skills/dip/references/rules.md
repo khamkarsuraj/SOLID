@@ -74,3 +74,13 @@ def main() -> None:
 
 **Rule:** A module in the domain or application layer must not import I/O or vendor packages (`requests`, `httpx`, `boto3`, `sqlalchemy`, `psycopg`, `redis`, `smtplib`, `pika`, an ORM model) nor any module from the project's own adapters or infrastructure package; the Protocol the domain needs is defined inside the domain package, and the adapter imports it from there.
 **Why:** An import is a compile-time dependency, so one `import boto3` in a policy module ties every test, deployment and refactor of that policy to the vendor SDK.
+
+Bad:
+```python
+# billing/invoicing.py  (domain module)
+import boto3
+
+def archive_invoice(invoice_id: str, pdf: bytes) -> None:
+    s3 = boto3.client("s3")
+    s3.put_object(Bucket="invoices", Key=f"{invoice_id}.pdf", Body=pdf)
+```
