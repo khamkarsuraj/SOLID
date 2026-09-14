@@ -84,3 +84,21 @@ def archive_invoice(invoice_id: str, pdf: bytes) -> None:
     s3 = boto3.client("s3")
     s3.put_object(Bucket="invoices", Key=f"{invoice_id}.pdf", Body=pdf)
 ```
+
+Good:
+```python
+# billing/invoicing.py  (domain module: no vendor imports)
+class DocumentStore(Protocol):
+    def put(self, key: str, data: bytes) -> None: ...
+
+def archive_invoice(store: DocumentStore, invoice_id: str, pdf: bytes) -> None:
+    store.put(f"{invoice_id}.pdf", pdf)
+
+# billing/adapters/s3_store.py  (adapter: imports the domain, not the reverse)
+import boto3
+from billing.invoicing import DocumentStore
+
+class S3DocumentStore:
+    def put(self, key: str, data: bytes) -> None:
+        boto3.client("s3").put_object(Bucket="invoices", Key=key, Body=data)
+```
