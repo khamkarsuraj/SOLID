@@ -102,3 +102,31 @@ class S3DocumentStore:
     def put(self, key: str, data: bytes) -> None:
         boto3.client("s3").put_object(Bucket="invoices", Key=key, Body=data)
 ```
+
+**Also covered: never subclass a volatile concrete class to change its behaviour.** Inheritance is the tightest dependency a language offers, so a subclass inherits every import and every future change of the parent along with the one method it meant to replace. To vary behaviour, define a Protocol and write a second implementation; never derive from an adapter, service or repository your team is actively changing, or override one of its concrete methods.
+
+Bad:
+```python
+from shipping.adapters.ups_rates import UpsRateClient
+
+class FlatRateClient(UpsRateClient):          # inherits HTTP setup, retries, auth
+    def quote(self, weight_kg: float) -> float:
+        return 9.99                            # overrides a concrete method
+```
+
+Good:
+```python
+class RateProvider(Protocol):
+    def quote(self, weight_kg: float) -> float: ...
+
+class FlatRateProvider:
+    def quote(self, weight_kg: float) -> float:
+        return 9.99
+
+class UpsRateProvider:                         # separate implementation, same Protocol
+    def __init__(self, client: "UpsRateClient") -> None:
+        self._client = client
+
+    def quote(self, weight_kg: float) -> float:
+        return self._client.fetch_rate(weight_kg)
+```
