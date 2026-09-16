@@ -132,3 +132,11 @@ class UpsRateProvider:                         # separate implementation, same P
 ```
 
 **Exceptions:** The standard library and stable typed-data libraries (`dataclasses`, `decimal`, `datetime`, `pydantic` models used purely as data) may be imported anywhere. Subclassing stable framework base classes designed for it (`unittest.TestCase`, `abc.ABC`, `pydantic.BaseModel`, `Exception`) is fine, as is template-method subclassing of your own abstract base class. A one-file script or a prototype has no layers to protect.
+
+## Review checklist
+
+1. Does any module in the domain or use-case layer import `requests`, `httpx`, `boto3`, `sqlalchemy`, `psycopg`, `redis`, `smtplib`, or a module from the project's adapters package?
+2. Does any business-logic class or function call a concrete adapter's constructor, or a `get_*()` singleton, instead of receiving it as a parameter?
+3. Is every injected collaborator annotated with a Protocol or ABC rather than a concrete class name?
+4. Are the concrete adapters instantiated only in the entry point or a factory module, with the use case receiving them as arguments?
+5. Does the diff add a subclass of a concrete adapter or service, or override one of its non-abstract methods?
