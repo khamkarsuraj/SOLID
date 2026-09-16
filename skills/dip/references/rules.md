@@ -140,3 +140,10 @@ class UpsRateProvider:                         # separate implementation, same P
 3. Is every injected collaborator annotated with a Protocol or ABC rather than a concrete class name?
 4. Are the concrete adapters instantiated only in the entry point or a factory module, with the use case receiving them as arguments?
 5. Does the diff add a subclass of a concrete adapter or service, or override one of its non-abstract methods?
+
+## Tooling notes
+
+- import-linter enforces D2 and the composition-root half of D1 directly: a `layers` contract (`domain` below `application` below `adapters` below `main`) or a `forbidden` contract listing the vendor packages fails CI on the first bad import.
+- ruff can enforce D2 per directory with `TID251` (banned-api) configured to ban the vendor modules inside the domain package; `TID252` forces absolute imports so the direction of dependencies is visible.
+- mypy supports D1 indirectly: with `disallow_untyped_defs`, every constructor parameter must be annotated, which makes Protocol versus concrete annotations reviewable, and it catches a concrete class that fails to satisfy the Protocol at the composition root.
+- The no-subclassing half of D2 is not machine-enforceable; rely on the review checklist.
