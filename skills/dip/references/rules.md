@@ -130,3 +130,5 @@ class UpsRateProvider:                         # separate implementation, same P
     def quote(self, weight_kg: float) -> float:
         return self._client.fetch_rate(weight_kg)
 ```
+
+**Exceptions:** The standard library and stable typed-data libraries (`dataclasses`, `decimal`, `datetime`, `pydantic` models used purely as data) may be imported anywhere. Subclassing stable framework base classes designed for it (`unittest.TestCase`, `abc.ABC`, `pydantic.BaseModel`, `Exception`) is fine, as is template-method subclassing of your own abstract base class. A one-file script or a prototype has no layers to protect.
