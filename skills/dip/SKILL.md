@@ -7,6 +7,11 @@ description: Use when a business-logic class needs a database, HTTP client, queu
 
 Business rules declare the interfaces they need and never import the infrastructure that implements them. Concrete objects are built in one place at the edge and passed in, so the source dependency points toward the policy while control flows outward.
 
+## Rules
+
+1. **D1 Inject volatile collaborators and build them in one composition root.** Constructor injection typed as a Protocol; concrete objects created only in `main` or a factory.
+2. **D2 No source dependency on volatile concretions.** Domain modules never import I/O or vendor packages or the adapters package, and never subclass a volatile concrete class.
+
 ## How to apply
 
 1. Give business classes their collaborators through the constructor, typed as a Protocol or ABC.
