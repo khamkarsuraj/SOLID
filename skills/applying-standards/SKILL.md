@@ -23,3 +23,23 @@ Separate code that changes for different reasons, and point every source depende
 10. **D2 No source dependency on volatile concretions.** Domain modules never import I/O or vendor packages or the adapters package, and never subclass a volatile concrete class.
 
 Read `references/rules.md` for the index of rules. Each principle has its own skill (`srp`, `ocp`, `lsp`, `isp`, `dip`) whose `references/rules.md` holds the full rule text, Python examples and exceptions.
+
+## Steps
+
+1. Read the surrounding code first: which layer the file is in, who owns it, which interfaces already exist.
+2. Write the change following the rules.
+3. Check the change against each rule before saying it is done.
+
+## Exceptions
+
+Throwaway scripts, test code, notebooks and prototypes are exempt. Production code follows the rules. Each rule also lists its own narrower exceptions in its principle's `references/rules.md`.
+
+## Priority when instructions conflict
+
+1. What the user asks for in the conversation.
+2. The project's own instructions, such as `CLAUDE.md`, and its linter settings.
+3. These standards.
+
+## Scope
+
+Apply the rules only to code being added or changed. Do not rewrite unrelated code to make it comply. If nearby code breaks a rule, mention it and leave it alone unless asked.
