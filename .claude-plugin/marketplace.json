@@ -1,0 +1,11 @@
+{
+  "name": "solid-principles-marketplace",
+  "owner": { "name": "Suraj Khamkar" },
+  "plugins": [
+    {
+      "name": "solid-principles",
+      "source": "./",
+      "description": "Makes Claude write and review code against ten checkable SOLID rules with Python examples"
+    }
+  ]
+}
