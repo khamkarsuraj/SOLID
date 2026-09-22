@@ -13,3 +13,18 @@ description: Use when asked to review code, check it against the coding standard
 4. Report each problem with the rule ID, file and line, what is wrong, and a suggested fix.
 5. Say plainly when there are no problems. Never invent issues to fill a report.
 6. Report only. Change code only if the user asks.
+
+## Report format
+
+Sort problems into **Must fix** (a clear rule violation in production code) and **Suggestion** (a judgment call, or a violation in exempt code worth mentioning).
+
+
+```
+Must fix
+- D2 src/billing/invoicing.py:3  Domain module imports boto3. Move the S3 call behind a DocumentStore Protocol implemented in billing/adapters.
+
+Suggestion
+- I1 src/reports/receipt.py:12  ReceiptPrinter takes PaymentGateway but calls only get_charge. Narrow the parameter to a ChargeLookup Protocol.
+
+No other problems found.
+```
