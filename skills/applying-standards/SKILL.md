@@ -29,6 +29,7 @@ Read `references/rules.md` for the index of rules. Each principle has its own sk
 1. Read the surrounding code first: which layer the file is in, who owns it, which interfaces already exist.
 2. Write the change following the rules.
 3. Check the change against each rule before saying it is done.
+4. Mention any rule broken on purpose, and why.
 
 ## Exceptions
 
