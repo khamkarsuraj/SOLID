@@ -27,3 +27,20 @@ The rules are language-agnostic. The examples are Python because that is what th
 | D2 | No source dependency on volatile concretions. Never subclass a volatile concrete class. |
 
 Blanket exceptions: throwaway scripts, test code, notebooks and prototypes. Each rule lists narrower exceptions of its own.
+
+## Install
+
+**Try it locally** from a clone of this repository:
+
+```
+claude --plugin-dir .
+```
+
+**Install it for every session** by adding the clone as a marketplace and installing from it:
+
+```
+claude plugin marketplace add .
+claude plugin install solid-principles@solid-principles-marketplace
+```
+
+Run `claude plugin validate .` at the repository root to check the manifest and skills after you change anything.
