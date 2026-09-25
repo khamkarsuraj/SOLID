@@ -80,3 +80,17 @@ Suggestion
 5. Run `claude plugin validate .` and start a session with `--plugin-dir` to check the skill still loads.
 
 To add a rule, follow the same steps with a new ID in that principle's sequence (S3, O3, and so on). To remove one, delete it from all three places.
+
+## Testing it
+
+Start a fresh session with the plugin loaded and try these:
+
+| Test | Expected result |
+|---|---|
+| Ask for a small new function | `applying-standards` loads and the code follows the rules |
+| Ask for a review of code that breaks two rules | Both are reported with rule IDs and lines |
+| Ask for a review of code that follows the rules | No invented problems |
+| Ask for something that conflicts with a rule | The user's request wins and the conflict is mentioned |
+| Ask a question unrelated to code | Neither skill loads |
+
+If a skill does not load when it should, improve its `description` first. Claude chooses skills by reading that line.
