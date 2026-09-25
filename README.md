@@ -70,3 +70,13 @@ Suggestion
 **One principle at a time.** The per-principle skills load on their own when the work matches, and you can call one directly:
 
 > Use the lsp skill and check whether CloudStorage is a valid substitute for Storage.
+
+## Changing a rule
+
+1. Edit the rule in its principle's file: `skills/<srp|ocp|lsp|isp|dip>/references/rules.md`. Keep the format: rule, why, bad example, good example, exceptions.
+2. Update the one-line summary in `skills/applying-standards/SKILL.md` and the index row in `skills/applying-standards/references/rules.md`.
+3. If the rule ID or title changed, fix the anchor link in the index and the row in the table above.
+4. Keep every `SKILL.md` under about 200 lines. Long material belongs in `references/`.
+5. Run `claude plugin validate .` and start a session with `--plugin-dir` to check the skill still loads.
+
+To add a rule, follow the same steps with a new ID in that principle's sequence (S3, O3, and so on). To remove one, delete it from all three places.
