@@ -44,3 +44,29 @@ claude plugin install solid-principles@solid-principles-marketplace
 ```
 
 Run `claude plugin validate .` at the repository root to check the manifest and skills after you change anything.
+
+## Using it
+
+**Writing code.** Ask for a change as usual. The `applying-standards` skill loads before the first edit.
+
+> Add a function that archives an invoice PDF to S3.
+
+Claude writes the archive function against a `DocumentStore` Protocol in the domain module and puts the boto3 call in an adapter, because of D1 and D2. If you had asked for the boto3 call inline, your request wins and Claude says which rule it is setting aside.
+
+**Reviewing code.** Name the files, or let it use the git diff.
+
+> Review src/billing against the coding standards.
+
+The `reviewing-standards` skill loads and reports, for example:
+
+```
+Must fix
+- D2 src/billing/invoicing.py:3  Domain module imports boto3. Move the S3 call behind a DocumentStore Protocol implemented in billing/adapters.
+
+Suggestion
+- I1 src/billing/receipt.py:12  ReceiptPrinter takes PaymentGateway but calls only get_charge. Narrow the parameter to a ChargeLookup Protocol.
+```
+
+**One principle at a time.** The per-principle skills load on their own when the work matches, and you can call one directly:
+
+> Use the lsp skill and check whether CloudStorage is a valid substitute for Storage.
