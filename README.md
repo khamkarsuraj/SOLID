@@ -94,3 +94,9 @@ Start a fresh session with the plugin loaded and try these:
 | Ask a question unrelated to code | Neither skill loads |
 
 If a skill does not load when it should, improve its `description` first. Claude chooses skills by reading that line.
+
+## Credit and license
+
+The rules are derived from the SOLID chapters of *Clean Architecture* by Robert C. Martin (Pearson, 2017), with the wording, examples and exceptions written for this plugin. Read the book for the full argument.
+
+MIT License. See [LICENSE](LICENSE).
