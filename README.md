@@ -43,6 +43,13 @@ claude plugin marketplace add .
 claude plugin install solid-principles@solid-principles-marketplace
 ```
 
+**Install from GitHub** without cloning, once the repository is pushed. Replace `you/SOLID` with its GitHub path:
+
+```
+claude plugin marketplace add you/SOLID
+claude plugin install solid-principles@solid-principles-marketplace
+```
+
 Run `claude plugin validate .` at the repository root to check the manifest and skills after you change anything.
 
 ## Using it
