@@ -1,6 +1,6 @@
 ---
 name: lsp
-description: Use when writing a subclass, implementing a Protocol or ABC, adding a second backend or vendor behind an existing interface, or when a caller checks which implementation it received.
+description: Use when writing a subclass, implementing a Protocol or ABC, adding a second backend or vendor behind an existing interface, or when a caller checks which implementation it received. Liskov Substitution Principle rules L1 and L2.
 ---
 
 # Liskov Substitution Principle

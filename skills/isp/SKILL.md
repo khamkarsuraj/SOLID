@@ -1,6 +1,6 @@
 ---
 name: isp
-description: Use when declaring a parameter type for a collaborator, writing a Protocol or ABC, implementing an interface with methods you cannot support, or when a module imports a framework, ORM, driver or SDK.
+description: Use when declaring a parameter type for a collaborator, writing a Protocol or ABC, implementing an interface with methods you cannot support, or when a module imports a framework, ORM, driver or SDK. Interface Segregation Principle rules I1 and I2.
 ---
 
 # Interface Segregation Principle

@@ -1,6 +1,6 @@
 ---
 name: dip
-description: Use when a business-logic class needs a database, HTTP client, queue, mailer or other external service, when choosing where to instantiate concrete objects, or when tempted to subclass an adapter.
+description: Use when a business-logic class needs a database, HTTP client, queue, mailer or other external service, when choosing where to instantiate concrete objects, or when tempted to subclass an adapter. Dependency Inversion Principle rules D1 and D2.
 ---
 
 # Dependency Inversion Principle

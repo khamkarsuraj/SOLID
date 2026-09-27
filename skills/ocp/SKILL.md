@@ -1,6 +1,6 @@
 ---
 name: ocp
-description: Use when adding a new variant, kind, provider, format or channel to existing code, or when writing an HTTP handler, CLI command or message consumer that calls business logic.
+description: Use when adding a new variant, kind, provider, format or channel to existing code, or when writing an HTTP handler, CLI command or message consumer that calls business logic. Open-Closed Principle rules O1 and O2.
 ---
 
 # Open-Closed Principle
