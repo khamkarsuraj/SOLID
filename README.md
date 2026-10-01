@@ -107,3 +107,7 @@ If a skill does not load when it should, improve its `description` first. Claude
 The rules are derived from the SOLID chapters of *Clean Architecture* by Robert C. Martin (Pearson, 2017), with the wording, examples and exceptions written for this plugin. Read the book for the full argument.
 
 MIT License. See [LICENSE](LICENSE).
+
+## Contributing
+
+Open an issue or pull request. A change to a rule should say which actor or dependency problem it fixes, and keep the bad and good examples under fifteen lines each. Wording that could be read two ways is a bug: two people reading a rule must agree on whether a piece of code follows it.
