@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOLID in Python: the five principles, one example at a time</title>
+  <meta name="description" content="Learn the SOLID principles of object-oriented design with one small Python example that grows through all five lessons.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="clay-card">
+    <a class="brand" href="index.html"><span class="icon-box bg-peach">S</span><span class="brand-text">SOLID in Python</span></a>
+    <ul>
+      <li><a href="srp.html" title="Single Responsibility">S</a></li>
+      <li><a href="ocp.html" title="Open-Closed">O</a></li>
+      <li><a href="lsp.html" title="Liskov Substitution">L</a></li>
+      <li><a href="isp.html" title="Interface Segregation">I</a></li>
+      <li><a href="dip.html" title="Dependency Inversion">D</a></li>
+    </ul>
+    <div class="right">
+      <a class="gh" href="https://github.com/khamkarsuraj/SOLID">GitHub</a>
+      <a class="btn-primary btn-sm" href="srp.html">Start lesson 1</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wrap grid">
+    <div>
+      <span class="pill"><span class="dot"></span>Five principles, one running example</span>
+      <h1>Write Python that stays easy to change</h1>
+      <p class="lead">SOLID is five rules for arranging classes and modules so that adding a feature does not mean rewriting what already works. This site walks through each one with the same small program, in Python, before and after.</p>
+      <div class="actions">
+        <a class="btn-primary" href="srp.html">Start with S</a>
+        <a class="btn-secondary" href="#principles">See all five</a>
+      </div>
+      <div class="stats">
+        <div><b>5</b><span>principles</span></div>
+        <div><b>1</b><span>running example</span></div>
+        <div><b>~25 min</b><span>to read it all</span></div>
+      </div>
+    </div>
+
+    <div class="clay-card hero-card">
+      <div class="float float-1 bg-peach">📐</div>
+      <div class="float float-2 bg-purple">🐍</div>
+      <div class="float float-3 bg-mint">✨</div>
+      <div style="display:flex;align-items:center;gap:1rem">
+        <span class="icon-box bg-blue">📚</span>
+        <div><h3 style="margin:0">Your learning path</h3><span class="lesson-card meta" style="padding:0">5 lessons • each builds on the last</span></div>
+      </div>
+      <div class="path">
+        <a href="srp.html" title="Single Responsibility"><span class="icon-box bg-peach">S</span></a>
+        <a href="ocp.html" title="Open-Closed"><span class="icon-box bg-blue">O</span></a>
+        <a href="lsp.html" title="Liskov Substitution"><span class="icon-box bg-purple">L</span></a>
+        <a href="isp.html" title="Interface Segregation"><span class="icon-box bg-mint">I</span></a>
+        <a href="dip.html" title="Dependency Inversion"><span class="icon-box bg-yellow">D</span></a>
+      </div>
+      <div class="progress-label"><span>Progress</span><span>0 / 5</span></div>
+      <div class="progress"><span style="width:0%"></span></div>
+      <a class="btn-primary" href="srp.html" style="width:100%;margin-top:1.25rem">Begin: Single Responsibility</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="what">
+  <div class="wrap narrow">
+    <div class="section-head">
+      <span class="pill bg-blue">What is SOLID?</span>
+      <h2>Five principles, one goal</h2>
+      <p>Robert C. Martin collected these principles from the late 1980s onward. Michael Feathers later noticed that reordering them spelled a word. They apply to any code that groups functions and data together, which is all of it.</p>
+    </div>
+    <p>Each principle attacks one specific way that software becomes expensive to change. Together they point in a single direction: separate the things that change for different reasons, and make the details depend on the policy rather than the other way around.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Letter</th><th>Principle</th><th>The problem it prevents</th></tr>
+      <tr><td><b>S</b></td><td>Single Responsibility</td><td>One class changed for two different reasons, so one change breaks the other feature.</td></tr>
+      <tr><td><b>O</b></td><td>Open-Closed</td><td>New behaviour that can only be added by editing code that already works.</td></tr>
+      <tr><td><b>L</b></td><td>Liskov Substitution</td><td>Implementations that are not truly interchangeable, so callers fill up with special cases.</td></tr>
+      <tr><td><b>I</b></td><td>Interface Segregation</td><td>Depending on more than you use, so unrelated changes force you to change too.</td></tr>
+      <tr><td><b>D</b></td><td>Dependency Inversion</td><td>Business rules that import their own infrastructure, so every low-level change ripples upward.</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="section cream" id="principles">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="pill bg-peach">The lessons</span>
+      <h2>One example, five lessons</h2>
+      <p>We start with an <code>AreaCalculator</code> that adds up the areas of some shapes. Each lesson finds one thing wrong with it, explains why that hurts, and fixes it.</p>
+    </div>
+    <div class="cards two">
+      <a class="clay-card lesson-card" href="srp.html">
+        <div class="top"><span class="icon-box bg-peach">S</span><div><h3>Single Responsibility</h3><span class="meta">Lesson 1 • 5 min</span></div></div>
+        <p>A class should have one reason to change. Our calculator both computes and formats its output, so we split it in two.</p>
+        <div class="tags"><span class="tag">AreaCalculator</span><span class="tag">SumCalculatorOutputter</span></div>
+      </a>
+      <a class="clay-card lesson-card" href="ocp.html">
+        <div class="top"><span class="icon-box bg-blue">O</span><div><h3>Open-Closed</h3><span class="meta">Lesson 2 • 5 min</span></div></div>
+        <p>Open for extension, closed for modification. Adding a Triangle should not mean editing the calculator.</p>
+        <div class="tags"><span class="tag">Shape Protocol</span><span class="tag">area()</span></div>
+      </a>
+      <a class="clay-card lesson-card" href="lsp.html">
+        <div class="top"><span class="icon-box bg-purple">L</span><div><h3>Liskov Substitution</h3><span class="meta">Lesson 3 • 5 min</span></div></div>
+        <p>A subclass must work anywhere its parent does. A VolumeCalculator that returns a list instead of a number breaks every caller.</p>
+        <div class="tags"><span class="tag">VolumeCalculator</span><span class="tag">contracts</span></div>
+      </a>
+      <a class="clay-card lesson-card" href="isp.html">
+        <div class="top"><span class="icon-box bg-mint">I</span><div><h3>Interface Segregation</h3><span class="meta">Lesson 4 • 5 min</span></div></div>
+        <p>No one should be forced to implement what they do not use. A Square has no volume, so do not make it pretend to.</p>
+        <div class="tags"><span class="tag">Shape</span><span class="tag">Solid</span></div>
+      </a>
+      <a class="clay-card lesson-card" href="dip.html" style="grid-column: 1 / -1">
+        <div class="top"><span class="icon-box bg-yellow">D</span><div><h3>Dependency Inversion</h3><span class="meta">Lesson 5 • 6 min</span></div></div>
+        <p>High-level code should not depend on low-level details. Our report archiver opens SQLite itself, so it can only ever save to SQLite. We invert that.</p>
+        <div class="tags"><span class="tag">Storage Protocol</span><span class="tag">composition root</span><span class="tag ok">Course complete</span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="why">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="pill bg-mint">Why bother</span>
+      <h2>What you get for the effort</h2>
+      <p>None of this makes a program run faster. It makes the second year of a project cost about as much as the first.</p>
+    </div>
+    <div class="cards four">
+      <div class="soft-clay feature"><span class="icon-box bg-peach">🧩</span><h3>Changes stay small</h3><p>A new feature touches new files, not the ones that already work and are already tested.</p></div>
+      <div class="soft-clay feature"><span class="icon-box bg-blue">🛡️</span><h3>Fewer regressions</h3><p>When you do not edit working code, you cannot break it. Most bugs come from edits, not additions.</p></div>
+      <div class="soft-clay feature"><span class="icon-box bg-purple">🧪</span><h3>Easier tests</h3><p>Code that depends on small interfaces can be tested with tiny fakes instead of a real database.</p></div>
+      <div class="soft-clay feature"><span class="icon-box bg-mint">👀</span><h3>Readable structure</h3><p>Each class answers one question, so a reader can find the code that matters without reading everything.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section blue cta-band" id="plugin">
+  <div class="wrap narrow">
+    <div class="clay-card">
+      <span class="pill bg-yellow">Use it in Claude Code</span>
+      <h2>Make your coding assistant follow SOLID</h2>
+      <p>This site comes from a Claude Code plugin that turns the five principles into ten checkable rules. Install it and the rules load before Claude writes code and again when it reviews code.</p>
+<pre><code>claude plugin marketplace add khamkarsuraj/SOLID
+claude plugin install solid-principles@solid-principles-marketplace</code></pre>
+      <div class="actions" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <a class="btn-primary" href="https://github.com/khamkarsuraj/SOLID">View on GitHub</a>
+        <a class="btn-secondary" href="https://github.com/khamkarsuraj/SOLID#the-rules-in-brief">Read the ten rules</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <a class="brand" href="index.html" style="display:inline-flex;align-items:center;gap:.6rem;font-family:Fredoka,sans-serif;font-weight:700;font-size:1.2rem;color:var(--text)"><span class="icon-box bg-peach">S</span>SOLID in Python</a>
+        <p style="margin-top:1rem;max-width:22rem">A plain-language guide to the five SOLID principles, with one Python example that grows lesson by lesson.</p>
+      </div>
+      <div>
+        <h4>Lessons</h4>
+        <ul>
+          <li><a href="srp.html">Single Responsibility</a></li>
+          <li><a href="ocp.html">Open-Closed</a></li>
+          <li><a href="lsp.html">Liskov Substitution</a></li>
+          <li><a href="isp.html">Interface Segregation</a></li>
+          <li><a href="dip.html">Dependency Inversion</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <ul>
+          <li><a href="https://github.com/khamkarsuraj/SOLID">GitHub repository</a></li>
+          <li><a href="https://github.com/khamkarsuraj/SOLID#install">Install the plugin</a></li>
+          <li><a href="https://github.com/khamkarsuraj/SOLID/blob/main/LICENSE">MIT license</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bottom">The SOLID principles are the work of Robert C. Martin. The explanations and Python examples here are original to this project.</div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>
