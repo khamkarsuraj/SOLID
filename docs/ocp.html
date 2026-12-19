@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open-Closed Principle | SOLID in Python</title>
+  <meta name="description" content="Open for extension, closed for modification. Explained in Python by adding a Triangle without editing the calculator.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="clay-card">
+    <a class="brand" href="index.html"><span class="icon-box bg-peach">S</span><span class="brand-text">SOLID in Python</span></a>
+    <ul>
+      <li><a href="srp.html">S</a></li>
+      <li><a href="ocp.html" aria-current="page">O</a></li>
+      <li><a href="lsp.html">L</a></li>
+      <li><a href="isp.html">I</a></li>
+      <li><a href="dip.html">D</a></li>
+    </ul>
+    <div class="right">
+      <a class="gh" href="https://github.com/khamkarsuraj/SOLID">GitHub</a>
+      <a class="btn-secondary btn-sm" href="index.html">All lessons</a>
+    </div>
+  </div>
+</nav>
+
+<section class="lesson-hero">
+  <div class="wrap">
+    <span class="pill bg-blue">Lesson 2 of 5</span>
+    <h1>Open-Closed Principle</h1>
+    <p class="definition"><b>Software should be open for extension but closed for modification.</b> You should be able to add new behaviour by writing new code, without editing the code that already works.</p>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Course progress</span><span>2 / 5</span></div>
+      <div class="progress"><span style="width:40%"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="lesson">
+  <div class="wrap narrow">
+
+    <h2><span class="icon-box bg-blue">1</span>Where we left off</h2>
+    <p>After lesson 1, the calculator only calculates. But look at how it calculates.</p>
+    <span class="code-label bg-peach">The problem</span>
+<pre><code class="python">class AreaCalculator:
+    def __init__(self, shapes: list) -> None:
+        self.shapes = shapes
+
+    def sum(self) -> float:
+        total = 0.0
+        for shape in self.shapes:
+            if isinstance(shape, Circle):
+                total += math.pi * shape.radius ** 2
+            elif isinstance(shape, Square):
+                total += shape.side ** 2
+        return total</code></pre>
+
+    <h2><span class="icon-box bg-peach">2</span>What is wrong with it</h2>
+    <p>Now add a triangle. You write a <code>Triangle</code> class, and then you have to open <code>AreaCalculator.sum()</code> and add another <code>elif</code>. Add a hexagon: another <code>elif</code>. The function grows with every shape, and every time you edit it you risk breaking the shapes that already worked. The tests for circles and squares have to run again for a change that had nothing to do with them.</p>
+    <p>The calculator is <em>closed for extension</em>: nothing new can happen without modifying it. The formulas for each shape are also in the wrong place. The circle formula is knowledge about circles, so it belongs with <code>Circle</code>.</p>
+    <div class="callout bg-yellow">
+      <p><b>The smell.</b> An <code>if</code>/<code>elif</code> chain, or a <code>match</code>, on the <em>kind</em> of thing. If adding a new kind means adding a branch, the function is not closed.</p>
+    </div>
+
+    <h2><span class="icon-box bg-mint">3</span>The fix</h2>
+    <p>Move each formula into its shape, and have every shape promise an <code>area()</code> method. In Python the cleanest way to write that promise is a <code>Protocol</code>: any class with a matching <code>area()</code> counts as a <code>Shape</code>, no inheritance required.</p>
+    <span class="code-label bg-mint">The fix</span>
+<pre><code class="python">import math
+from typing import Protocol
+
+
+class Shape(Protocol):
+    def area(self) -> float: ...
+
+
+class Circle:
+    def __init__(self, radius: float) -> None:
+        self.radius = radius
+
+    def area(self) -> float:
+        return math.pi * self.radius ** 2
+
+
+class Square:
+    def __init__(self, side: float) -> None:
+        self.side = side
+
+    def area(self) -> float:
+        return self.side ** 2
+
+
+class AreaCalculator:
+    def __init__(self, shapes: list[Shape]) -> None:
+        self.shapes = shapes
+
+    def sum(self) -> float:
+        return sum(shape.area() for shape in self.shapes)</code></pre>
+
+    <p>Now adding a triangle is new code only. The calculator does not change, and neither do its tests.</p>
+<pre><code class="python">class Triangle:
+    def __init__(self, base: float, height: float) -> None:
+        self.base = base
+        self.height = height
+
+    def area(self) -> float:
+        return 0.5 * self.base * self.height
+
+
+calc = AreaCalculator([Circle(2), Square(5), Triangle(3, 4)])
+print(SumCalculatorOutputter(calc).as_text())</code></pre>
+
+    <h2><span class="icon-box bg-purple">4</span>What changed</h2>
+    <ul>
+      <li><code>AreaCalculator.sum()</code> went from a growing branch chain to one line that never needs to grow.</li>
+      <li>Each shape owns its own formula. A bug in the triangle formula is in <code>Triangle</code>, where you would look for it.</li>
+      <li>The calculator depends on the <code>Shape</code> protocol, not on any concrete shape. A type checker like mypy will tell you if a shape forgets <code>area()</code>.</li>
+    </ul>
+    <div class="callout bg-blue">
+      <p><b>When a branch is fine.</b> Matching over a set that cannot grow (weekdays, HTTP methods) is not a violation. Nor is a two-case branch with no third case in sight. Build the abstraction when the second variant arrives, not before.</p>
+    </div>
+
+    <div class="callout bg-purple">
+      <p><b>In the plugin.</b> This lesson is rules <b>O1</b> (new variant, new code, not a new branch) and <b>O2</b> (cross a boundary through a narrow request type) in the <a href="https://github.com/khamkarsuraj/SOLID/blob/main/skills/ocp/references/rules.md">ocp skill</a>.</p>
+    </div>
+
+    <div class="pager">
+      <a class="btn-secondary" href="srp.html">← Single Responsibility</a>
+      <a class="btn-primary" href="lsp.html">Next: Liskov Substitution →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <a class="brand" href="index.html" style="display:inline-flex;align-items:center;gap:.6rem;font-family:Fredoka,sans-serif;font-weight:700;font-size:1.2rem;color:var(--text)"><span class="icon-box bg-peach">S</span>SOLID in Python</a>
+        <p style="margin-top:1rem;max-width:22rem">A plain-language guide to the five SOLID principles, with one Python example that grows lesson by lesson.</p>
+      </div>
+      <div>
+        <h4>Lessons</h4>
+        <ul>
+          <li><a href="srp.html">Single Responsibility</a></li>
+          <li><a href="ocp.html">Open-Closed</a></li>
+          <li><a href="lsp.html">Liskov Substitution</a></li>
+          <li><a href="isp.html">Interface Segregation</a></li>
+          <li><a href="dip.html">Dependency Inversion</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <ul>
+          <li><a href="https://github.com/khamkarsuraj/SOLID">GitHub repository</a></li>
+          <li><a href="https://github.com/khamkarsuraj/SOLID#install">Install the plugin</a></li>
+          <li><a href="https://github.com/khamkarsuraj/SOLID/blob/main/LICENSE">MIT license</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bottom">The SOLID principles are the work of Robert C. Martin. The explanations and Python examples here are original to this project.</div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liskov Substitution Principle | SOLID in Python</title>
+  <meta name="description" content="A subclass must work anywhere its parent does. Explained in Python with a VolumeCalculator that breaks the contract.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="clay-card">
+    <a class="brand" href="index.html"><span class="icon-box bg-peach">S</span><span class="brand-text">SOLID in Python</span></a>
+    <ul>
+      <li><a href="srp.html">S</a></li>
+      <li><a href="ocp.html">O</a></li>
+      <li><a href="lsp.html" aria-current="page">L</a></li>
+      <li><a href="isp.html">I</a></li>
+      <li><a href="dip.html">D</a></li>
+    </ul>
+    <div class="right">
+      <a class="gh" href="https://github.com/khamkarsuraj/SOLID">GitHub</a>
+      <a class="btn-secondary btn-sm" href="index.html">All lessons</a>
+    </div>
+  </div>
+</nav>
+
+<section class="lesson-hero">
+  <div class="wrap">
+    <span class="pill bg-purple">Lesson 3 of 5</span>
+    <h1>Liskov Substitution Principle</h1>
+    <p class="definition"><b>Anywhere a parent class is expected, a child class must work in its place without the caller noticing.</b> If the caller has to check which one it got, the child is not a true substitute.</p>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Course progress</span><span>3 / 5</span></div>
+      <div class="progress"><span style="width:60%"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="lesson">
+  <div class="wrap narrow">
+
+    <h2><span class="icon-box bg-blue">1</span>Extending the example</h2>
+    <p>The outputter from lesson 1 takes a calculator and calls <code>sum()</code> on it. Now someone wants to report volumes of 3D shapes too. They add a cuboid and, sensibly enough, reuse the calculator by subclassing it.</p>
+    <span class="code-label bg-peach">The problem</span>
+<pre><code class="python">class Cuboid:
+    def __init__(self, width: float, height: float, depth: float) -> None:
+        self.width, self.height, self.depth = width, height, depth
+
+    def volume(self) -> float:
+        return self.width * self.height * self.depth
+
+
+class VolumeCalculator(AreaCalculator):
+    def sum(self) -> list[float]:            # parent promises a float
+        return [shape.volume() for shape in self.shapes]</code></pre>
+
+    <p>The author wanted the individual volumes, so <code>sum()</code> now returns a list. It is a subclass of <code>AreaCalculator</code>, so it should drop straight into the outputter.</p>
+<pre><code class="python">calc = VolumeCalculator([Cuboid(2, 3, 4), Cuboid(1, 1, 1)])
+out = SumCalculatorOutputter(calc)
+print(out.as_json())   # {"sum": [24, 1]}   not a sum at all
+print(out.as_html())   # TypeError: unsupported format string passed to list.__format__</code></pre>
+
+    <h2><span class="icon-box bg-peach">2</span>What is wrong with it</h2>
+    <p><code>SumCalculatorOutputter</code> was written against a promise: <code>sum()</code> returns one number. <code>VolumeCalculator</code> inherits the method name but breaks the promise. The type checker may even let it through if the parent is loosely annotated, and nothing fails until the HTML formatter runs in production.</p>
+    <p>The tempting fix is to patch the caller:</p>
+<pre><code class="python">def as_html(self) -> str:
+    result = self.calculator.sum()
+    if isinstance(self.calculator, VolumeCalculator):   # special case
+        result = sum(result)
+    return f"&lt;p&gt;{result:.2f}&lt;/p&gt;"</code></pre>
+    <p>That is the violation showing itself. Every caller now needs to know about every subclass, and the next subclass adds another branch to every caller. The fix belongs in the subclass, never in the caller.</p>
+    <div class="callout bg-yellow">
+      <p><b>The smell.</b> Any <code>isinstance</code>, <code>type()</code> or <code>hasattr</code> check on something that was passed in as "a Shape" or "a Calculator". It is proof that the implementations are not interchangeable.</p>
+    </div>
+
+    <h2><span class="icon-box bg-mint">3</span>The fix</h2>
+    <p>Honour the contract. A subclass may do its work differently, but it must accept what the parent accepts, return what the parent returns, and raise only what the parent raises.</p>
+    <span class="code-label bg-mint">The fix</span>
+<pre><code class="python">class VolumeCalculator(AreaCalculator):
+    def sum(self) -> float:                  # same promise as the parent
+        return sum(shape.volume() for shape in self.shapes)
+
+
+calc = VolumeCalculator([Cuboid(2, 3, 4), Cuboid(1, 1, 1)])
+print(SumCalculatorOutputter(calc).as_json())   # {"sum": 25}</code></pre>
+
+    <p>The outputter is unchanged, and it never needs to know which calculator it holds. If the per-shape list is genuinely needed, give it a new name such as <code>each()</code> rather than redefining what <code>sum()</code> means.</p>
+
+    <p>The best way to make sure every implementation keeps the promise is to run the same tests against all of them:</p>
+<pre><code class="python">import pytest
+
+
+@pytest.fixture(params=[
+    AreaCalculator([Square(2), Square(3)]),
+    VolumeCalculator([Cuboid(1, 2, 3)]),
+])
+def calculator(request):
+    return request.param
+
+
+def test_sum_returns_a_number(calculator):
+    assert isinstance(calculator.sum(), float)
+
+
+def test_outputter_formats_any_calculator(calculator):
+    assert SumCalculatorOutputter(calculator).as_html().startswith("&lt;p&gt;")</code></pre>
+
+    <h2><span class="icon-box bg-purple">4</span>What changed</h2>
+    <ul>
+      <li>Both calculators return a <code>float</code> from <code>sum()</code>, so any code written for one works with the other.</li>
+      <li>The outputter has no special cases. It never will, because new calculators must pass the shared tests before they ship.</li>
+      <li>The <code>isinstance</code> in the test is the one acceptable place for it: checking the contract, not steering behaviour.</li>
+    </ul>
+    <div class="callout bg-blue">
+      <p><b>This applies beyond inheritance.</b> Two classes that share method names through a Protocol, or two services behind the same API, must be substitutable in the same way. A payment provider whose <code>charge()</code> returns <code>None</code> where the others return a receipt is a Liskov violation with no subclass in sight.</p>
+    </div>
+
+    <div class="callout bg-purple">
+      <p><b>In the plugin.</b> This lesson is rules <b>L1</b> (callers never branch on the concrete implementation) and <b>L2</b> (an override honours the base contract, proven by a shared test suite) in the <a href="https://github.com/khamkarsuraj/SOLID/blob/main/skills/lsp/references/rules.md">lsp skill</a>.</p>
+    </div>
+
+    <div class="pager">
+      <a class="btn-secondary" href="ocp.html">← Open-Closed</a>
+      <a class="btn-primary" href="isp.html">Next: Interface Segregation →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <a class="brand" href="index.html" style="display:inline-flex;align-items:center;gap:.6rem;font-family:Fredoka,sans-serif;font-weight:700;font-size:1.2rem;color:var(--text)"><span class="icon-box bg-peach">S</span>SOLID in Python</a>
+        <p style="margin-top:1rem;max-width:22rem">A plain-language guide to the five SOLID principles, with one Python example that grows lesson by lesson.</p>
+      </div>
+      <div>
+        <h4>Lessons</h4>
+        <ul>
+          <li><a href="srp.html">Single Responsibility</a></li>
+          <li><a href="ocp.html">Open-Closed</a></li>
+          <li><a href="lsp.html">Liskov Substitution</a></li>
+          <li><a href="isp.html">Interface Segregation</a></li>
+          <li><a href="dip.html">Dependency Inversion</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <ul>
+          <li><a href="https://github.com/khamkarsuraj/SOLID">GitHub repository</a></li>
+          <li><a href="https://github.com/khamkarsuraj/SOLID#install">Install the plugin</a></li>
+          <li><a href="https://github.com/khamkarsuraj/SOLID/blob/main/LICENSE">MIT license</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bottom">The SOLID principles are the work of Robert C. Martin. The explanations and Python examples here are original to this project.</div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

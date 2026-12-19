@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interface Segregation Principle | SOLID in Python</title>
+  <meta name="description" content="No class should implement methods it does not use. Explained in Python by splitting Shape into Shape and Solid.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="clay-card">
+    <a class="brand" href="index.html"><span class="icon-box bg-peach">S</span><span class="brand-text">SOLID in Python</span></a>
+    <ul>
+      <li><a href="srp.html">S</a></li>
+      <li><a href="ocp.html">O</a></li>
+      <li><a href="lsp.html">L</a></li>
+      <li><a href="isp.html" aria-current="page">I</a></li>
+      <li><a href="dip.html">D</a></li>
+    </ul>
+    <div class="right">
+      <a class="gh" href="https://github.com/khamkarsuraj/SOLID">GitHub</a>
+      <a class="btn-secondary btn-sm" href="index.html">All lessons</a>
+    </div>
+  </div>
+</nav>
+
+<section class="lesson-hero">
+  <div class="wrap">
+    <span class="pill bg-mint">Lesson 4 of 5</span>
+    <h1>Interface Segregation Principle</h1>
+    <p class="definition"><b>No class should be forced to implement methods it does not use.</b> Many small, specific interfaces are better than one large, general one.</p>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Course progress</span><span>4 / 5</span></div>
+      <div class="progress"><span style="width:80%"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="lesson">
+  <div class="wrap narrow">
+
+    <h2><span class="icon-box bg-blue">1</span>Where we left off</h2>
+    <p>We now have flat shapes with <code>area()</code> and a cuboid with <code>volume()</code>. Someone decides to tidy this up with one base class that every shape must inherit from, so the calculators can rely on both methods existing.</p>
+    <span class="code-label bg-peach">The problem</span>
+<pre><code class="python">from abc import ABC, abstractmethod
+
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self) -> float: ...
+
+    @abstractmethod
+    def volume(self) -> float: ...
+
+
+class Square(Shape):
+    def __init__(self, side: float) -> None:
+        self.side = side
+
+    def area(self) -> float:
+        return self.side ** 2
+
+    def volume(self) -> float:
+        raise NotImplementedError("a square has no volume")   # forced to lie
+
+
+class Cuboid(Shape):
+    def __init__(self, width: float, height: float, depth: float) -> None:
+        self.width, self.height, self.depth = width, height, depth
+
+    def area(self) -> float:
+        return 2 * (self.width * self.height + self.height * self.depth + self.width * self.depth)
+
+    def volume(self) -> float:
+        return self.width * self.height * self.depth</code></pre>
+
+    <h2><span class="icon-box bg-peach">2</span>What is wrong with it</h2>
+    <p><code>Square</code> is forced to have a <code>volume()</code> method because the interface says so, and the only honest thing it can do is raise. That turns a guarantee the type checker could have given you ("this object has a volume") into a runtime surprise. The same goes for <code>Circle</code>, <code>Triangle</code> and every flat shape you add later.</p>
+    <p>It also reveals that one interface is serving two different clients. <code>AreaCalculator</code> only ever calls <code>area()</code>. <code>VolumeCalculator</code> only ever calls <code>volume()</code>. Neither needs the whole of <code>Shape</code>, yet both are coupled to all of it. Add a <code>perimeter()</code> to the base class for a third calculator and every existing shape breaks until it implements that too.</p>
+    <div class="callout bg-yellow">
+      <p><b>The smell.</b> A method whose body is <code>raise NotImplementedError</code>, <code>pass</code> or <code>return None</code> only because an interface demanded it. The interface is too wide.</p>
+    </div>
+
+    <h2><span class="icon-box bg-mint">3</span>The fix</h2>
+    <p>Split the interface along the lines of who uses what. Each calculator depends on a protocol that lists only the one method it calls. A cuboid can satisfy both protocols; a square satisfies only the one it can honour.</p>
+    <span class="code-label bg-mint">The fix</span>
+<pre><code class="python">from typing import Protocol
+
+
+class Shape(Protocol):
+    def area(self) -> float: ...
+
+
+class Solid(Protocol):
+    def volume(self) -> float: ...
+
+
+class Square:                                # satisfies Shape only
+    def __init__(self, side: float) -> None:
+        self.side = side
+
+    def area(self) -> float:
+        return self.side ** 2
+
+
+class Cuboid:                                # satisfies Shape and Solid
+    def __init__(self, width: float, height: float, depth: float) -> None:
+        self.width, self.height, self.depth = width, height, depth
+
+    def area(self) -> float:
+        return 2 * (self.width * self.height + self.height * self.depth + self.width * self.depth)
+
+    def volume(self) -> float:
+        return self.width * self.height * self.depth
+
+
+class AreaCalculator:
+    def __init__(self, shapes: list[Shape]) -> None:
+        self.shapes = shapes
+
+    def sum(self) -> float:
+        return sum(s.area() for s in self.shapes)
+
+
+class VolumeCalculator:
+    def __init__(self, solids: list[Solid]) -> None:
+        self.solids = solids
+
+    def sum(self) -> float:
+        return sum(s.volume() for s in self.solids)</code></pre>
+
+<pre><code class="python">AreaCalculator([Square(2), Cuboid(1, 2, 3)]).sum()    # fine: both have area()
+VolumeCalculator([Cuboid(1, 2, 3)]).sum()             # fine
+VolumeCalculator([Square(2)])                          # mypy: Square has no volume()</code></pre>
+
+    <p>Notice that <code>VolumeCalculator</code> is no longer a subclass of <code>AreaCalculator</code>. In lesson 3 we made that inheritance honest; here we find it was never needed. Both calculators still satisfy what the outputter wants, which is just a <code>sum()</code> that returns a float.</p>
+
+    <h2><span class="icon-box bg-purple">4</span>What changed</h2>
+    <ul>
+      <li>No shape implements a method it cannot honour. There is no <code>NotImplementedError</code> anywhere.</li>
+      <li>The mistake of passing a square to the volume calculator is caught by the type checker, before the code runs.</li>
+      <li>Adding a <code>perimeter()</code> protocol for a new calculator touches no existing shape or calculator.</li>
+    </ul>
+    <div class="callout bg-blue">
+      <p><b>Why Protocol.</b> With an abstract base class, a shape must inherit to count. With a <code>Protocol</code>, a shape counts if it has the right methods, so a class from a library you do not control can satisfy your interface without changes. That is the Python-native way to keep interfaces small.</p>
+    </div>
+
+    <div class="callout bg-purple">
+      <p><b>In the plugin.</b> This lesson is rules <b>I1</b> (depend on a Protocol listing only what you call) and <b>I2</b> (keep framework types and heavy imports out of shared modules) in the <a href="https://github.com/khamkarsuraj/SOLID/blob/main/skills/isp/references/rules.md">isp skill</a>.</p>
+    </div>
+
+    <div class="pager">
+      <a class="btn-secondary" href="lsp.html">← Liskov Substitution</a>
+      <a class="btn-primary" href="dip.html">Next: Dependency Inversion →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <a class="brand" href="index.html" style="display:inline-flex;align-items:center;gap:.6rem;font-family:Fredoka,sans-serif;font-weight:700;font-size:1.2rem;color:var(--text)"><span class="icon-box bg-peach">S</span>SOLID in Python</a>
+        <p style="margin-top:1rem;max-width:22rem">A plain-language guide to the five SOLID principles, with one Python example that grows lesson by lesson.</p>
+      </div>
+      <div>
+        <h4>Lessons</h4>
+        <ul>
+          <li><a href="srp.html">Single Responsibility</a></li>
+          <li><a href="ocp.html">Open-Closed</a></li>
+          <li><a href="lsp.html">Liskov Substitution</a></li>
+          <li><a href="isp.html">Interface Segregation</a></li>
+          <li><a href="dip.html">Dependency Inversion</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <ul>
+          <li><a href="https://github.com/khamkarsuraj/SOLID">GitHub repository</a></li>
+          <li><a href="https://github.com/khamkarsuraj/SOLID#install">Install the plugin</a></li>
+          <li><a href="https://github.com/khamkarsuraj/SOLID/blob/main/LICENSE">MIT license</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bottom">The SOLID principles are the work of Robert C. Martin. The explanations and Python examples here are original to this project.</div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

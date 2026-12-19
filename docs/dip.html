@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dependency Inversion Principle | SOLID in Python</title>
+  <meta name="description" content="High-level code should not depend on low-level details. Explained in Python with a Storage protocol and a composition root.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="clay-card">
+    <a class="brand" href="index.html"><span class="icon-box bg-peach">S</span><span class="brand-text">SOLID in Python</span></a>
+    <ul>
+      <li><a href="srp.html">S</a></li>
+      <li><a href="ocp.html">O</a></li>
+      <li><a href="lsp.html">L</a></li>
+      <li><a href="isp.html">I</a></li>
+      <li><a href="dip.html" aria-current="page">D</a></li>
+    </ul>
+    <div class="right">
+      <a class="gh" href="https://github.com/khamkarsuraj/SOLID">GitHub</a>
+      <a class="btn-secondary btn-sm" href="index.html">All lessons</a>
+    </div>
+  </div>
+</nav>
+
+<section class="lesson-hero">
+  <div class="wrap">
+    <span class="pill bg-yellow">Lesson 5 of 5</span>
+    <h1>Dependency Inversion Principle</h1>
+    <p class="definition"><b>High-level code should not depend on low-level details. Both should depend on abstractions.</b> Your business rules should not import your database driver; the database driver should fit an interface your business rules define.</p>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Course progress</span><span>5 / 5</span></div>
+      <div class="progress"><span style="width:100%"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="lesson">
+  <div class="wrap narrow">
+
+    <h2><span class="icon-box bg-blue">1</span>Extending the example</h2>
+    <p>The reports from our outputter need to be kept. Someone writes an archiver that saves each report to a SQLite database.</p>
+    <span class="code-label bg-peach">The problem</span>
+<pre><code class="python">import sqlite3
+
+
+class ReportArchive:
+    def __init__(self) -> None:
+        self.conn = sqlite3.connect("reports.db")          # builds its own detail
+        self.conn.execute("CREATE TABLE IF NOT EXISTS reports (body TEXT)")
+
+    def archive(self, outputter: SumCalculatorOutputter) -> None:
+        self.conn.execute("INSERT INTO reports VALUES (?)", (outputter.as_json(),))
+        self.conn.commit()
+
+
+ReportArchive().archive(SumCalculatorOutputter(calc))</code></pre>
+
+    <h2><span class="icon-box bg-peach">2</span>What is wrong with it</h2>
+    <p><code>ReportArchive</code> is high-level: its job is the policy "every report gets kept". SQLite is a low-level detail: one of many ways to keep bytes. Yet the policy imports the detail, constructs it, and speaks its SQL. The dependency points the wrong way.</p>
+    <p>The cost shows up fast:</p>
+    <ul>
+      <li>To archive to S3 or Postgres instead, you edit <code>ReportArchive</code>. The policy changes because a detail changed.</li>
+      <li>Every unit test of <code>ReportArchive</code> creates a real file called <code>reports.db</code>.</li>
+      <li>Nothing else in the program can decide where reports go. The decision is buried in a constructor.</li>
+    </ul>
+    <div class="callout bg-yellow">
+      <p><b>The smell.</b> A class that <em>constructs</em> its own infrastructure, such as a database connection, an HTTP client, a file handle or the system clock, inside its own <code>__init__</code>. Also any <code>import sqlite3</code>, <code>boto3</code> or <code>requests</code> in a module that holds business rules.</p>
+    </div>
+
+    <h2><span class="icon-box bg-mint">3</span>The fix</h2>
+    <p>Invert the arrow. The high-level code declares the interface it needs, in its own terms. Low-level classes implement that interface. Something at the very edge of the program chooses which implementation to use and plugs it in.</p>
+    <span class="code-label bg-mint">The fix</span>
+<pre><code class="python">from typing import Protocol
+
+
+class Storage(Protocol):
+    """What the archive needs from the outside world, and nothing more."""
+    def save(self, body: str) -> None: ...
+
+
+class ReportArchive:
+    def __init__(self, storage: Storage) -> None:       # given, not built
+        self.storage = storage
+
+    def archive(self, outputter: SumCalculatorOutputter) -> None:
+        self.storage.save(outputter.as_json())</code></pre>
+
+    <p>The details now live in their own module and depend on the <code>Storage</code> protocol, not the other way round:</p>
+<pre><code class="python">import sqlite3
+from pathlib import Path
+
+
+class SqliteStorage:
+    def __init__(self, path: str) -> None:
+        self.conn = sqlite3.connect(path)
+        self.conn.execute("CREATE TABLE IF NOT EXISTS reports (body TEXT)")
+
+    def save(self, body: str) -> None:
+        self.conn.execute("INSERT INTO reports VALUES (?)", (body,))
+        self.conn.commit()
+
+
+class FileStorage:
+    def __init__(self, folder: Path) -> None:
+        self.folder = folder
+
+    def save(self, body: str) -> None:
+        n = len(list(self.folder.glob("*.json")))
+        (self.folder / f"report-{n}.json").write_text(body)</code></pre>
+
+    <p>Finally, one place at the edge of the program wires everything together. This is called the <b>composition root</b>. It is the only place that knows about concrete classes.</p>
+<pre><code class="python">def main() -> None:
+    shapes = [Circle(2), Square(5), Triangle(3, 4)]
+    calc = AreaCalculator(shapes)
+    out = SumCalculatorOutputter(calc)
+
+    storage = SqliteStorage("reports.db")       # swap for FileStorage(Path("out")) here
+    ReportArchive(storage).archive(out)
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+
+    <p>And tests need no database at all:</p>
+<pre><code class="python">class MemoryStorage:
+    def __init__(self) -> None:
+        self.saved: list[str] = []
+
+    def save(self, body: str) -> None:
+        self.saved.append(body)
+
+
+def test_archive_saves_json_report():
+    storage = MemoryStorage()
+    calc = AreaCalculator([Square(2)])
+    ReportArchive(storage).archive(SumCalculatorOutputter(calc))
+    assert storage.saved == ['{"sum": 4}']</code></pre>
+
+    <h2><span class="icon-box bg-purple">4</span>What changed</h2>
+    <ul>
+      <li><code>ReportArchive</code> no longer imports or mentions SQLite. It depends on an interface it owns.</li>
+      <li>Switching to files, S3 or Postgres is a new class plus one line in <code>main()</code>. The policy does not change.</li>
+      <li>Tests pass a three-line fake. They run in memory and in milliseconds.</li>
+      <li>The whole program's wiring is readable in one function.</li>
+    </ul>
+    <div class="callout bg-blue">
+      <p><b>What counts as a detail.</b> Anything volatile: databases, web services, file systems, the clock, random numbers, third-party SDKs. Stable things such as <code>str</code>, <code>list</code> or the standard library's <code>math</code> do not need inverting. Nobody writes a protocol for addition.</p>
+    </div>
+
+    <div class="callout bg-purple">
+      <p><b>In the plugin.</b> This lesson is rules <b>D1</b> (inject volatile collaborators and build them in one composition root) and <b>D2</b> (no source dependency on volatile concretions) in the <a href="https://github.com/khamkarsuraj/SOLID/blob/main/skills/dip/references/rules.md">dip skill</a>.</p>
+    </div>
+
+    <h2><span class="icon-box bg-yellow">★</span>Where the example ended up</h2>
+    <p>Compare with where we started: one class that computed areas with an <code>isinstance</code> chain and formatted its own output. Now:</p>
+    <div class="table-wrap"><table>
+      <tr><th>Piece</th><th>Knows about</th><th>Principle</th></tr>
+      <tr><td><code>Circle</code>, <code>Square</code>, <code>Triangle</code>, <code>Cuboid</code></td><td>Their own geometry</td><td>O, I</td></tr>
+      <tr><td><code>Shape</code>, <code>Solid</code> protocols</td><td>One method each</td><td>I</td></tr>
+      <tr><td><code>AreaCalculator</code>, <code>VolumeCalculator</code></td><td>A list of things with <code>area()</code> or <code>volume()</code></td><td>S, O, L</td></tr>
+      <tr><td><code>SumCalculatorOutputter</code></td><td>Something with a <code>sum()</code> that returns a float</td><td>S, L</td></tr>
+      <tr><td><code>ReportArchive</code></td><td>The <code>Storage</code> protocol</td><td>D</td></tr>
+      <tr><td><code>SqliteStorage</code>, <code>FileStorage</code></td><td>SQLite, the file system</td><td>D</td></tr>
+      <tr><td><code>main()</code></td><td>Everything, and that is its job</td><td>D</td></tr>
+    </table></div>
+    <p>Every arrow points from a detail toward a policy, and every class has one reason to change. That is what SOLID is for.</p>
+
+    <div class="pager">
+      <a class="btn-secondary" href="isp.html">← Interface Segregation</a>
+      <a class="btn-primary" href="index.html#plugin">Use it in Claude Code →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <a class="brand" href="index.html" style="display:inline-flex;align-items:center;gap:.6rem;font-family:Fredoka,sans-serif;font-weight:700;font-size:1.2rem;color:var(--text)"><span class="icon-box bg-peach">S</span>SOLID in Python</a>
+        <p style="margin-top:1rem;max-width:22rem">A plain-language guide to the five SOLID principles, with one Python example that grows lesson by lesson.</p>
+      </div>
+      <div>
+        <h4>Lessons</h4>
+        <ul>
+          <li><a href="srp.html">Single Responsibility</a></li>
+          <li><a href="ocp.html">Open-Closed</a></li>
+          <li><a href="lsp.html">Liskov Substitution</a></li>
+          <li><a href="isp.html">Interface Segregation</a></li>
+          <li><a href="dip.html">Dependency Inversion</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <ul>
+          <li><a href="https://github.com/khamkarsuraj/SOLID">GitHub repository</a></li>
+          <li><a href="https://github.com/khamkarsuraj/SOLID#install">Install the plugin</a></li>
+          <li><a href="https://github.com/khamkarsuraj/SOLID/blob/main/LICENSE">MIT license</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bottom">The SOLID principles are the work of Robert C. Martin. The explanations and Python examples here are original to this project.</div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

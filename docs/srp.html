@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Single Responsibility Principle | SOLID in Python</title>
+  <meta name="description" content="A class should have one reason to change. Explained in Python with an AreaCalculator that does too much.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="clay-card">
+    <a class="brand" href="index.html"><span class="icon-box bg-peach">S</span><span class="brand-text">SOLID in Python</span></a>
+    <ul>
+      <li><a href="srp.html" aria-current="page">S</a></li>
+      <li><a href="ocp.html">O</a></li>
+      <li><a href="lsp.html">L</a></li>
+      <li><a href="isp.html">I</a></li>
+      <li><a href="dip.html">D</a></li>
+    </ul>
+    <div class="right">
+      <a class="gh" href="https://github.com/khamkarsuraj/SOLID">GitHub</a>
+      <a class="btn-secondary btn-sm" href="index.html">All lessons</a>
+    </div>
+  </div>
+</nav>
+
+<section class="lesson-hero">
+  <div class="wrap">
+    <span class="pill bg-peach">Lesson 1 of 5</span>
+    <h1>Single Responsibility Principle</h1>
+    <p class="definition"><b>A class should have one, and only one, reason to change.</b> If two different people, for two different purposes, would ask you to edit the same class, it has two responsibilities and should be two classes.</p>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Course progress</span><span>1 / 5</span></div>
+      <div class="progress"><span style="width:20%"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="lesson">
+  <div class="wrap narrow">
+
+    <h2><span class="icon-box bg-blue">1</span>The example</h2>
+    <p>Throughout this course we work with a few shapes and a calculator that adds up their areas. Here are the shapes. Each one just stores its dimensions.</p>
+    <span class="code-label bg-blue">shapes.py</span>
+<pre><code class="python">class Circle:
+    def __init__(self, radius: float) -> None:
+        self.radius = radius
+
+
+class Square:
+    def __init__(self, side: float) -> None:
+        self.side = side</code></pre>
+
+    <p>And here is the calculator. It takes a list of shapes, adds up their areas, and can print the result as text or as JSON.</p>
+    <span class="code-label bg-peach">The problem</span>
+<pre><code class="python">import json
+import math
+
+
+class AreaCalculator:
+    def __init__(self, shapes: list) -> None:
+        self.shapes = shapes
+
+    def sum(self) -> float:
+        total = 0.0
+        for shape in self.shapes:
+            if isinstance(shape, Circle):
+                total += math.pi * shape.radius ** 2
+            elif isinstance(shape, Square):
+                total += shape.side ** 2
+        return total
+
+    def output(self, fmt: str = "text") -> str:
+        if fmt == "json":
+            return json.dumps({"sum": self.sum()})
+        return f"Sum of the areas of provided shapes: {self.sum()}"</code></pre>
+
+    <p>It works:</p>
+<pre><code class="python">shapes = [Circle(2), Square(5), Square(6)]
+calc = AreaCalculator(shapes)
+print(calc.output())          # Sum of the areas of provided shapes: 73.566...
+print(calc.output("json"))    # {"sum": 73.566...}</code></pre>
+
+    <h2><span class="icon-box bg-peach">2</span>What is wrong with it</h2>
+    <p>Ask: who would want to change this class, and why?</p>
+    <ul>
+      <li><b>Someone who cares about geometry</b> would change <code>sum()</code> to fix a formula or add a shape.</li>
+      <li><b>Someone who cares about presentation</b> would change <code>output()</code> to add HTML, change the wording, or switch to a different JSON layout.</li>
+    </ul>
+    <p>Those are two different reasons to change. Today the formatting lives inside the calculator, so every new output format means reopening a class whose real job is arithmetic. A typo in the HTML branch can break the maths, because they live in the same file and ship together. And every test of the formatting has to construct real shapes just to get a number to print.</p>
+    <div class="callout bg-yellow">
+      <p><b>The test.</b> For each public method, ask "who would file the ticket to change this?" If the answers differ, the methods belong in different classes.</p>
+    </div>
+
+    <h2><span class="icon-box bg-mint">3</span>The fix</h2>
+    <p>Give the calculator one job: calculate. Move everything about formatting into a second class that takes a calculator and knows nothing about shapes.</p>
+    <span class="code-label bg-mint">The fix</span>
+<pre><code class="python">import json
+import math
+
+
+class AreaCalculator:
+    """Adds up the areas of shapes. Knows nothing about output."""
+
+    def __init__(self, shapes: list) -> None:
+        self.shapes = shapes
+
+    def sum(self) -> float:
+        total = 0.0
+        for shape in self.shapes:
+            if isinstance(shape, Circle):
+                total += math.pi * shape.radius ** 2
+            elif isinstance(shape, Square):
+                total += shape.side ** 2
+        return total
+
+
+class SumCalculatorOutputter:
+    """Formats a calculator's result. Knows nothing about shapes."""
+
+    def __init__(self, calculator: AreaCalculator) -> None:
+        self.calculator = calculator
+
+    def as_text(self) -> str:
+        return f"Sum of the areas of provided shapes: {self.calculator.sum()}"
+
+    def as_json(self) -> str:
+        return json.dumps({"sum": self.calculator.sum()})
+
+    def as_html(self) -> str:
+        return f"&lt;p&gt;Sum of the areas: &lt;b&gt;{self.calculator.sum():.2f}&lt;/b&gt;&lt;/p&gt;"</code></pre>
+
+<pre><code class="python">calc = AreaCalculator([Circle(2), Square(5), Square(6)])
+out = SumCalculatorOutputter(calc)
+print(out.as_text())
+print(out.as_json())
+print(out.as_html())</code></pre>
+
+    <h2><span class="icon-box bg-purple">4</span>What changed</h2>
+    <ul>
+      <li>Adding <code>as_html()</code> did not touch <code>AreaCalculator</code> at all.</li>
+      <li>The formatting class can be tested with a fake calculator that returns a fixed number. No shapes needed.</li>
+      <li>Each class now has one reason to change, so two people can work on the two concerns without editing the same file.</li>
+    </ul>
+    <p>Notice what we did <em>not</em> fix: <code>sum()</code> still has an <code>isinstance</code> chain that must be edited for every new shape. That is the next lesson.</p>
+
+    <div class="callout bg-purple">
+      <p><b>In the plugin.</b> This lesson is rules <b>S1</b> (one actor per class) and <b>S2</b> (a shared helper has one owner) in the <a href="https://github.com/khamkarsuraj/SOLID/blob/main/skills/srp/references/rules.md">srp skill</a>.</p>
+    </div>
+
+    <div class="pager">
+      <a class="btn-secondary" href="index.html">← Overview</a>
+      <a class="btn-primary" href="ocp.html">Next: Open-Closed →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <a class="brand" href="index.html" style="display:inline-flex;align-items:center;gap:.6rem;font-family:Fredoka,sans-serif;font-weight:700;font-size:1.2rem;color:var(--text)"><span class="icon-box bg-peach">S</span>SOLID in Python</a>
+        <p style="margin-top:1rem;max-width:22rem">A plain-language guide to the five SOLID principles, with one Python example that grows lesson by lesson.</p>
+      </div>
+      <div>
+        <h4>Lessons</h4>
+        <ul>
+          <li><a href="srp.html">Single Responsibility</a></li>
+          <li><a href="ocp.html">Open-Closed</a></li>
+          <li><a href="lsp.html">Liskov Substitution</a></li>
+          <li><a href="isp.html">Interface Segregation</a></li>
+          <li><a href="dip.html">Dependency Inversion</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <ul>
+          <li><a href="https://github.com/khamkarsuraj/SOLID">GitHub repository</a></li>
+          <li><a href="https://github.com/khamkarsuraj/SOLID#install">Install the plugin</a></li>
+          <li><a href="https://github.com/khamkarsuraj/SOLID/blob/main/LICENSE">MIT license</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bottom">The SOLID principles are the work of Robert C. Martin. The explanations and Python examples here are original to this project.</div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>
