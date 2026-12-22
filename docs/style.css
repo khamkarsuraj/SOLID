@@ -114,10 +114,10 @@ a.clay-card:hover, .clay-card.hover:hover {
 }
 .nav ul a:hover, .nav ul a[aria-current="page"] { box-shadow: 3px 3px 0 var(--text); transform: translate(-1px, -1px); }
 .nav .right { display: flex; align-items: center; gap: .75rem; }
-.nav .gh { font-size: .9rem; font-weight: 700; text-decoration: none; color: var(--text-muted); }
-.nav .gh:hover { color: var(--text); }
+.nav .gh { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border: 3px solid var(--text); border-radius: 10px; color: var(--text); background: #fff; transition: all .15s; }
+.nav .gh:hover { background: var(--accent-purple); box-shadow: 3px 3px 0 var(--text); transform: translate(-1px, -1px); }
 @media (max-width: 640px) {
-  .nav .gh, .nav .right { display: none; }
+  .nav .right .btn-secondary { display: none; }
   .nav .clay-card { padding: .6rem 1rem; }
 }
 @media (max-width: 420px) { .nav .brand-text { display: none; } }
