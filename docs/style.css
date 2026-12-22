@@ -136,9 +136,6 @@ a.clay-card:hover, .clay-card.hover:hover {
 .hero-card .path { display: flex; gap: .5rem; margin: 1rem 0; }
 .hero-card .path a { text-decoration: none; }
 .hero-card .path .icon-box { width: 3rem; height: 3rem; }
-.float { position: absolute; display: flex; align-items: center; justify-content: center; border: 3px solid var(--text); font-size: 1.8rem; }
-.float-1 { top: -1.2rem; right: -1.2rem; width: 5rem; height: 5rem; border-radius: 18px; }
-.float-2 { bottom: -1.2rem; left: -1.2rem; width: 4rem; height: 4rem; border-radius: 18px; }
 
 .progress { height: .8rem; border: 2px solid var(--text); border-radius: 999px; background: var(--border); overflow: hidden; }
 .progress > span { display: block; height: 100%; background: var(--cta); }
@@ -233,9 +230,4 @@ footer .bottom { border-top: 2px solid var(--border); padding-top: 1.5rem; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
-}
-
-@media (max-width: 640px) {
-  .float-1 { right: -.5rem; }
-  .float-2 { left: -.5rem; }
 }
