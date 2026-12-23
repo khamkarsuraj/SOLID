@@ -78,31 +78,21 @@ Run `claude plugin validate .` at the repository root to check the manifest and 
 
 ## Using it
 
-Once installed, nothing changes in how you talk to Claude. The plugin works in three ways:
+Talk to Claude as usual. The plugin does three things:
 
-1. **Write code.** Ask for a change as usual. Claude follows the ten rules while writing it, and tells you if it had to break one.
+1. **Writes code by the rules.**
 
    > Add a function that archives an invoice PDF to S3.
 
-2. **Review code.** Ask for a review of some files, or of your uncommitted changes.
+2. **Reviews code against the rules.** You get a list of problems with the rule ID, file, line, and fix.
 
    > Review src/billing against the coding standards.
 
-   You get a short list of problems, each with the rule ID, the file and line, and a fix. For example:
-
-   ```
-   Must fix
-   - D2 src/billing/invoicing.py:3  Domain module imports boto3. Move the S3 call behind a DocumentStore Protocol.
-
-   Suggestion
-   - I1 src/billing/receipt.py:12  ReceiptPrinter takes PaymentGateway but calls only get_charge. Narrow the parameter to a ChargeLookup Protocol.
-   ```
-
-3. **Check one principle.** Name a principle skill (`srp`, `ocp`, `lsp`, `isp`, `dip`) to focus on it.
+3. **Checks one principle when you name it** (`srp`, `ocp`, `lsp`, `isp`, `dip`).
 
    > Use the lsp skill and check whether CloudStorage is a valid substitute for Storage.
 
-Your request always wins over the rules. If you ask for something that breaks one, Claude does it and says which rule it set aside.
+If your request breaks a rule, Claude follows your request and says which rule it set aside.
 
 ## Changing a rule
 
