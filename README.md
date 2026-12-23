@@ -78,29 +78,31 @@ Run `claude plugin validate .` at the repository root to check the manifest and 
 
 ## Using it
 
-**Writing code.** Ask for a change as usual. The `applying-standards` skill loads before the first edit.
+Once installed, nothing changes in how you talk to Claude. The plugin works in three ways:
 
-> Add a function that archives an invoice PDF to S3.
+1. **Write code.** Ask for a change as usual. Claude follows the ten rules while writing it, and tells you if it had to break one.
 
-Claude writes the archive function against a `DocumentStore` Protocol in the domain module and puts the boto3 call in an adapter, because of D1 and D2. If you had asked for the boto3 call inline, your request wins and Claude says which rule it is setting aside.
+   > Add a function that archives an invoice PDF to S3.
 
-**Reviewing code.** Name the files, or let it use the git diff.
+2. **Review code.** Ask for a review of some files, or of your uncommitted changes.
 
-> Review src/billing against the coding standards.
+   > Review src/billing against the coding standards.
 
-The `reviewing-standards` skill loads and reports, for example:
+   You get a short list of problems, each with the rule ID, the file and line, and a fix. For example:
 
-```
-Must fix
-- D2 src/billing/invoicing.py:3  Domain module imports boto3. Move the S3 call behind a DocumentStore Protocol implemented in billing/adapters.
+   ```
+   Must fix
+   - D2 src/billing/invoicing.py:3  Domain module imports boto3. Move the S3 call behind a DocumentStore Protocol.
 
-Suggestion
-- I1 src/billing/receipt.py:12  ReceiptPrinter takes PaymentGateway but calls only get_charge. Narrow the parameter to a ChargeLookup Protocol.
-```
+   Suggestion
+   - I1 src/billing/receipt.py:12  ReceiptPrinter takes PaymentGateway but calls only get_charge. Narrow the parameter to a ChargeLookup Protocol.
+   ```
 
-**One principle at a time.** The per-principle skills load on their own when the work matches, and you can call one directly:
+3. **Check one principle.** Name a principle skill (`srp`, `ocp`, `lsp`, `isp`, `dip`) to focus on it.
 
-> Use the lsp skill and check whether CloudStorage is a valid substitute for Storage.
+   > Use the lsp skill and check whether CloudStorage is a valid substitute for Storage.
+
+Your request always wins over the rules. If you ask for something that breaks one, Claude does it and says which rule it set aside.
 
 ## Changing a rule
 
