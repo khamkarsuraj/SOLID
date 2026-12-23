@@ -4,6 +4,22 @@ A Claude Code plugin that makes Claude follow the SOLID principles when it write
 
 The rules are language-agnostic. The examples are Python because that is what the author writes most.
 
+## What is SOLID
+
+SOLID is a set of five design principles for arranging functions and data into classes or modules, and for deciding how those modules may depend on each other. The principles were assembled by Robert C. Martin from the late 1980s onward; the acronym came later, when Michael Feathers noticed that reordering them spelled a word. They apply to any language that has coupled groupings of functions and data, which is all of them, not only object-oriented ones.
+
+The goal is mid-level structure that tolerates change, is easy to understand, and can be reused across systems. Each principle attacks one way that code becomes expensive to change:
+
+| Letter | Principle | The problem it prevents |
+|---|---|---|
+| **S** | Single Responsibility | A module changed by more than one team, so one team's change breaks another's feature and their edits collide. |
+| **O** | Open-Closed | New behaviour that can only be added by editing code that already works, reopening it to bugs. |
+| **L** | Liskov Substitution | Implementations that are not truly interchangeable, so callers fill up with special cases. |
+| **I** | Interface Segregation | Depending on more than you use, so unrelated changes force rebuilds and drag in unwanted libraries. |
+| **D** | Dependency Inversion | Business rules that import their own infrastructure, so every low-level change ripples into the policy. |
+
+The thread through all five is the direction of dependencies: separate the things that change for different reasons, and make the details depend on the policy rather than the other way round. That is what keeps the cost of a change proportional to its size instead of growing with every release.
+
 ## What it does
 
 - **Before Claude edits code**, the `applying-standards` skill loads: the main principle, the ten rules in one line each, the steps to follow, the exceptions, and the priority order when instructions conflict.
@@ -104,7 +120,7 @@ If a skill does not load when it should, improve its `description` first. Claude
 
 ## Credit and license
 
-The rules are derived from the SOLID chapters of *Clean Architecture* by Robert C. Martin (Pearson, 2017), with the wording, examples and exceptions written for this plugin. Read the book for the full argument.
+The SOLID principles are the work of Robert C. Martin, who assembled and refined them over decades and set out their architectural meaning in *Clean Architecture: A Craftsman's Guide to Software Structure and Design* (Pearson, 2017). The ten rules in this plugin are derived from that book's SOLID chapters, Part III, with the wording, Python examples and exceptions written for this plugin. None of the book's text is reproduced here. Read the book for the full argument and for how the same ideas scale up to components and architectural boundaries.
 
 MIT License. See [LICENSE](LICENSE).
 
