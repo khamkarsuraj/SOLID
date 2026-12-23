@@ -112,6 +112,7 @@ a.clay-card:hover, .clay-card.hover:hover {
   font-family: Fredoka, sans-serif; font-weight: 700;
   text-decoration: none; background: #fff; transition: all .15s;
 }
+.nav ul a.done { background: var(--accent-mint); }
 .nav ul a:hover, .nav ul a[aria-current="page"] { box-shadow: 3px 3px 0 var(--text); transform: translate(-1px, -1px); }
 .nav .right { display: flex; align-items: center; gap: .75rem; }
 .nav .gh { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border: 3px solid var(--text); border-radius: 10px; color: var(--text); background: #fff; transition: all .15s; }
@@ -135,7 +136,15 @@ a.clay-card:hover, .clay-card.hover:hover {
 .hero-card { position: relative; padding: 1.5rem; }
 .hero-card .path { display: flex; gap: .5rem; margin: 1rem 0; }
 .hero-card .path a { text-decoration: none; }
-.hero-card .path .icon-box { width: 3rem; height: 3rem; }
+.hero-card .path .icon-box { width: 3rem; height: 3rem; position: relative; }
+.path a.done .icon-box::after, .lesson-card.done .top .icon-box::after {
+  content: "\2713"; position: absolute; top: -.55rem; right: -.55rem;
+  width: 1.3rem; height: 1.3rem; display: flex; align-items: center; justify-content: center;
+  background: var(--cta); color: #fff; border: 2px solid var(--text); border-radius: 50%;
+  font-size: .7rem; font-family: Nunito, sans-serif;
+}
+.lesson-card .top .icon-box { position: relative; }
+.lesson-card.done .tags::after { content: "\2713 Completed"; padding: .2rem .75rem; border-radius: 999px; border: 2px solid var(--cta); color: var(--cta-dark); background: #22c55e1a; font-size: .8rem; font-weight: 700; }
 
 .progress { height: .8rem; border: 2px solid var(--text); border-radius: 999px; background: var(--border); overflow: hidden; }
 .progress > span { display: block; height: 100%; background: var(--cta); }
@@ -222,7 +231,9 @@ p code, li code, td code { background: var(--accent-purple); border: 1px solid v
 .hl-def { color: #93c5fd; font-weight: 700; }
 .hl-bi { color: #c4b5fd; }
 
-.pager { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; }
+.pager { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; }
+.pager .mark { font-family: inherit; font-size: 1rem; background: #fff; }
+.pager .mark.done { background: var(--accent-mint); }
 
 .table-wrap { overflow-x: auto; margin: 1rem 0 1.5rem; }
 table { border-collapse: collapse; width: 100%; }

@@ -59,3 +59,57 @@
     });
   });
 })();
+
+// Lesson progress, kept in the visitor's browser (localStorage).
+(function () {
+  var KEY = "solid-progress";
+  var LESSONS = ["srp", "ocp", "lsp", "isp", "dip"];
+  var NAMES = { srp: "Single Responsibility", ocp: "Open-Closed", lsp: "Liskov Substitution", isp: "Interface Segregation", dip: "Dependency Inversion" };
+
+  function load() {
+    try { var v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function save(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function render() {
+    var done = load();
+    document.querySelectorAll("[data-lesson]").forEach(function (el) {
+      el.classList.toggle("done", done.indexOf(el.getAttribute("data-lesson")) >= 0);
+    });
+    var count = LESSONS.filter(function (l) { return done.indexOf(l) >= 0; }).length;
+    document.querySelectorAll("[data-progress-count]").forEach(function (el) { el.textContent = count + " / 5"; });
+    document.querySelectorAll("[data-progress-bar]").forEach(function (el) { el.style.width = (count * 20) + "%"; });
+
+    var next = document.querySelector("[data-continue]");
+    if (next) {
+      var first = LESSONS.filter(function (l) { return done.indexOf(l) < 0; })[0];
+      if (!first) { next.textContent = "All five lessons complete"; next.href = "dip.html"; }
+      else if (count === 0) { next.textContent = "Begin: " + NAMES[first]; next.href = first + ".html"; }
+      else { next.textContent = "Continue: " + NAMES[first]; next.href = first + ".html"; }
+    }
+
+    var mark = document.querySelector("[data-mark]");
+    var page = document.body.getAttribute("data-lesson");
+    if (mark && page) {
+      var isDone = done.indexOf(page) >= 0;
+      mark.classList.toggle("done", isDone);
+      mark.textContent = isDone ? "\u2713 Completed (undo)" : "Mark lesson complete";
+    }
+  }
+
+  var mark = document.querySelector("[data-mark]");
+  var page = document.body.getAttribute("data-lesson");
+  if (mark && page) {
+    mark.addEventListener("click", function () {
+      var done = load();
+      var i = done.indexOf(page);
+      if (i >= 0) done.splice(i, 1); else done.push(page);
+      save(done);
+      render();
+    });
+  }
+  render();
+})();
