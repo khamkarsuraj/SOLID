@@ -38,3 +38,24 @@
     block.innerHTML = highlight(block.textContent);
   });
 })();
+
+// Copy buttons in the terminal block.
+(function () {
+  var CHECK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7"/></svg>';
+  document.querySelectorAll(".terminal-line .copy").forEach(function (btn) {
+    var icon = btn.innerHTML;
+    btn.addEventListener("click", function () {
+      var text = btn.parentNode.querySelector("code").textContent;
+      navigator.clipboard.writeText(text).then(function () {
+        btn.innerHTML = CHECK;
+        btn.classList.add("copied");
+        btn.setAttribute("aria-label", "Copied");
+        setTimeout(function () {
+          btn.innerHTML = icon;
+          btn.classList.remove("copied");
+          btn.setAttribute("aria-label", "Copy command");
+        }, 1500);
+      });
+    });
+  });
+})();

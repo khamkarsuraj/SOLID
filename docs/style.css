@@ -168,7 +168,19 @@ a.clay-card:hover, .clay-card.hover:hover {
 
 .cta-band .clay-card { padding: 2.5rem; text-align: center; }
 .cta-band p { color: var(--text-muted); max-width: 36rem; margin: 0 auto 1.5rem; }
-.cta-band pre { text-align: left; max-width: 36rem; margin: 0 auto 1.5rem; }
+.terminal { text-align: left; max-width: 42rem; margin: 0 auto 1.5rem; background: var(--code-bg); color: var(--code-text); border: 3px solid var(--text); border-radius: 20px; box-shadow: 6px 6px 0 var(--text); overflow: hidden; }
+.terminal-bar { display: flex; align-items: center; gap: .5rem; padding: .7rem 1rem; background: #111827; border-bottom: 2px solid #374151; }
+.terminal-bar span { width: .8rem; height: .8rem; border-radius: 50%; background: #ef4444; }
+.terminal-bar span:nth-child(2) { background: #f59e0b; }
+.terminal-bar span:nth-child(3) { background: #22c55e; }
+.terminal-bar em { margin-left: auto; margin-right: auto; font-style: normal; font-size: .8rem; color: #9ca3af; }
+.terminal-line { display: flex; align-items: flex-start; gap: .75rem; padding: .6rem 1rem; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .9rem; }
+.terminal-line + .terminal-line { border-top: 1px solid #374151; }
+.terminal-line .prompt { color: var(--cta); font-weight: 700; flex-shrink: 0; }
+.terminal-line code { flex: 1; white-space: pre-wrap; word-break: break-all; }
+.terminal-line .copy { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; flex-shrink: 0; border: 2px solid #4b5563; border-radius: 8px; background: transparent; color: #d1d5db; cursor: pointer; transition: all .15s; }
+.terminal-line .copy:hover { background: #374151; color: #fff; }
+.terminal-line .copy.copied { border-color: var(--cta); color: var(--cta); }
 
 /* lesson pages */
 .lesson-hero { padding: 3rem 0 2.5rem; background: var(--bg-cream); }
