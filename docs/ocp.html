@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Open-Closed Principle | SOLID in Python</title>
-  <meta name="description" content="Open for extension, closed for modification. Explained in Python by adding a Triangle without editing the calculator.">
+  <title>Open-Closed Principle | SOLID Principles</title>
+  <meta name="description" content="Open for extension, closed for modification. Explained by adding a Triangle without editing the calculator.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-lesson="ocp">
 
 <nav class="nav">
   <div class="clay-card">
-    <a class="brand" href="index.html"><span class="icon-box bg-peach">S</span><span class="brand-text">SOLID in Python</span></a>
+    <a class="brand" href="index.html"><span class="icon-box bg-peach">S</span><span class="brand-text">SOLID Principles</span></a>
     <ul>
       <li><a href="srp.html" data-lesson="srp">S</a></li>
       <li><a href="ocp.html" data-lesson="ocp" aria-current="page">O</a></li>
@@ -65,7 +65,7 @@
     </div>
 
     <h2><span class="icon-box bg-mint">3</span>The fix</h2>
-    <p>Move each formula into its shape, and have every shape promise an <code>area()</code> method. In Python the cleanest way to write that promise is a <code>Protocol</code>: any class with a matching <code>area()</code> counts as a <code>Shape</code>, no inheritance required.</p>
+    <p>Move each formula into its shape, and have every shape promise an <code>area()</code> method. In the examples that promise is a <code>Protocol</code>: any class with a matching <code>area()</code> counts as a <code>Shape</code>, no inheritance required. In most other languages the same thing is an interface.</p>
     <span class="code-label bg-mint">The fix</span>
 <pre><code class="python">import math
 from typing import Protocol
@@ -137,8 +137,8 @@ print(SumCalculatorOutputter(calc).as_text())</code></pre>
   <div class="wrap">
     <div class="grid">
       <div>
-        <a class="brand" href="index.html" style="display:inline-flex;align-items:center;gap:.6rem;font-family:Fredoka,sans-serif;font-weight:700;font-size:1.2rem;color:var(--text)"><span class="icon-box bg-peach">S</span>SOLID in Python</a>
-        <p style="margin-top:1rem;max-width:22rem">A plain-language guide to the five SOLID principles, with one Python example that grows lesson by lesson.</p>
+        <a class="brand" href="index.html" style="display:inline-flex;align-items:center;gap:.6rem;font-family:Fredoka,sans-serif;font-weight:700;font-size:1.2rem;color:var(--text)"><span class="icon-box bg-peach">S</span>SOLID Principles</a>
+        <p style="margin-top:1rem;max-width:22rem">A plain-language guide to the five SOLID principles, with one small example that grows lesson by lesson. The code is Python; the ideas work in any language.</p>
       </div>
       <div>
         <h4>Lessons</h4>
@@ -159,7 +159,7 @@ print(SumCalculatorOutputter(calc).as_text())</code></pre>
         </ul>
       </div>
     </div>
-    <div class="bottom">The SOLID principles are the work of Robert C. Martin. The explanations and Python examples here are original to this project.</div>
+    <div class="bottom">The SOLID principles are the work of Robert C. Martin. The explanations and examples here are original to this project.</div>
   </div>
 </footer>
 

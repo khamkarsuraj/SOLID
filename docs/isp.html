@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Interface Segregation Principle | SOLID in Python</title>
-  <meta name="description" content="No class should implement methods it does not use. Explained in Python by splitting Shape into Shape and Solid.">
+  <title>Interface Segregation Principle | SOLID Principles</title>
+  <meta name="description" content="No class should implement methods it does not use. Explained by splitting Shape into Shape and Solid.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-lesson="isp">
 
 <nav class="nav">
   <div class="clay-card">
-    <a class="brand" href="index.html"><span class="icon-box bg-peach">S</span><span class="brand-text">SOLID in Python</span></a>
+    <a class="brand" href="index.html"><span class="icon-box bg-peach">S</span><span class="brand-text">SOLID Principles</span></a>
     <ul>
       <li><a href="srp.html" data-lesson="srp">S</a></li>
       <li><a href="ocp.html" data-lesson="ocp">O</a></li>
@@ -144,7 +144,7 @@ VolumeCalculator([Square(2)])                          # mypy: Square has no vol
       <li>Adding a <code>perimeter()</code> protocol for a new calculator touches no existing shape or calculator.</li>
     </ul>
     <div class="callout bg-blue">
-      <p><b>Why Protocol.</b> With an abstract base class, a shape must inherit to count. With a <code>Protocol</code>, a shape counts if it has the right methods, so a class from a library you do not control can satisfy your interface without changes. That is the Python-native way to keep interfaces small.</p>
+      <p><b>Why Protocol.</b> With an abstract base class, a shape must inherit to count. With a <code>Protocol</code>, a shape counts if it has the right methods, so a class from a library you do not control can satisfy your interface without changes. In languages with explicit interfaces the same move is one small interface per consumer.</p>
     </div>
 
     <div class="callout bg-purple">
@@ -163,8 +163,8 @@ VolumeCalculator([Square(2)])                          # mypy: Square has no vol
   <div class="wrap">
     <div class="grid">
       <div>
-        <a class="brand" href="index.html" style="display:inline-flex;align-items:center;gap:.6rem;font-family:Fredoka,sans-serif;font-weight:700;font-size:1.2rem;color:var(--text)"><span class="icon-box bg-peach">S</span>SOLID in Python</a>
-        <p style="margin-top:1rem;max-width:22rem">A plain-language guide to the five SOLID principles, with one Python example that grows lesson by lesson.</p>
+        <a class="brand" href="index.html" style="display:inline-flex;align-items:center;gap:.6rem;font-family:Fredoka,sans-serif;font-weight:700;font-size:1.2rem;color:var(--text)"><span class="icon-box bg-peach">S</span>SOLID Principles</a>
+        <p style="margin-top:1rem;max-width:22rem">A plain-language guide to the five SOLID principles, with one small example that grows lesson by lesson. The code is Python; the ideas work in any language.</p>
       </div>
       <div>
         <h4>Lessons</h4>
@@ -185,7 +185,7 @@ VolumeCalculator([Square(2)])                          # mypy: Square has no vol
         </ul>
       </div>
     </div>
-    <div class="bottom">The SOLID principles are the work of Robert C. Martin. The explanations and Python examples here are original to this project.</div>
+    <div class="bottom">The SOLID principles are the work of Robert C. Martin. The explanations and examples here are original to this project.</div>
   </div>
 </footer>
 
