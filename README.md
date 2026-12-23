@@ -4,6 +4,14 @@ A Claude Code plugin that makes Claude follow the SOLID principles when it write
 
 The rules are language-agnostic. The examples are Python because that is what the author writes most.
 
+## Why this exists
+
+Coding assistants are good at producing code that works and less good at producing code that stays easy to change. Left alone, they put a database call in a business rule, add one more `elif` for a new vendor, or hand a class a dependency it uses for one method. Each is small. Together they are why the second year of a project costs more than the first.
+
+Telling the assistant "follow SOLID" does not fix this, because the principles are abstract and the assistant has to guess what you mean. This plugin removes the guessing. Each principle is turned into rules that two people would agree a piece of code follows or breaks, with a reason, a bad example, a good example and the cases where the rule does not apply. The rules load before Claude writes code and again when it reviews code, so the standard is applied the same way every time without you repeating it.
+
+It is meant to be reused across projects: install it once, and every session in every repo starts with the same standard. The rules are plain markdown, so the same files can later feed other tools such as Codex.
+
 ## What is SOLID
 
 SOLID is a set of five design principles for arranging functions and data into classes or modules, and for deciding how those modules may depend on each other. The principles were assembled by Robert C. Martin from the late 1980s onward; the acronym came later, when Michael Feathers noticed that reordering them spelled a word. They apply to any language that has coupled groupings of functions and data, which is all of them, not only object-oriented ones.
