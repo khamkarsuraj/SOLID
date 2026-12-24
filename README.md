@@ -1,4 +1,4 @@
-# solid-principles
+# solid
 
 A Claude Code plugin that makes Claude follow the SOLID principles when it writes, changes or reviews code. The five principles are reduced to ten checkable rules, each with a reason, a bad Python example, a good Python example and its exceptions.
 
@@ -64,14 +64,14 @@ claude --plugin-dir .
 
 ```
 claude plugin marketplace add .
-claude plugin install solid-principles@solid-principles-marketplace
+claude plugin install solid@solid-marketplace
 ```
 
 **Install from GitHub** without cloning:
 
 ```
 claude plugin marketplace add khamkarsuraj/SOLID
-claude plugin install solid-principles@solid-principles-marketplace
+claude plugin install solid@solid-marketplace
 ```
 
 Run `claude plugin validate .` at the repository root to check the manifest and skills after you change anything.

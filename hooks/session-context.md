@@ -1,4 +1,4 @@
-# solid-principles plugin
+# solid plugin
 
 Coding standard: the SOLID principles, reduced to ten checkable rules (S1 S2 O1 O2 L1 L2 I1 I2 D1 D2). Core idea: separate code that changes for different reasons, and point every source dependency toward the code you want to protect from change. The rules apply to production code; scripts, tests and prototypes are exempt.
 

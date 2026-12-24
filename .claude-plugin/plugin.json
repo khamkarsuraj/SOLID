@@ -1,5 +1,5 @@
 {
-  "name": "solid-principles",
+  "name": "solid",
   "description": "Makes Claude write and review code against ten checkable SOLID rules with Python examples",
   "version": "0.1.0",
   "author": { "name": "Suraj Khamkar" }
