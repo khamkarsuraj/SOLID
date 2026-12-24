@@ -16,3 +16,6 @@ __pycache__/
 
 # Logs and scratch
 *.log
+
+# Eval runner output
+evals/results/

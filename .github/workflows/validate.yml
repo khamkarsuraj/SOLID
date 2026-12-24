@@ -44,3 +44,56 @@ jobs:
           file_version="$(node -p "require('./.claude-plugin/plugin.json').version")"
           echo "tag: $tag_version  plugin.json: $file_version"
           test "$tag_version" = "$file_version"
+
+  # Behavioural suite: runs each evals/<case> prompt through Claude with the
+  # plugin loaded and scores the transcript. Spends Claude usage, so tags only.
+  # Authenticate with ONE repository secret: CLAUDE_CODE_OAUTH_TOKEN (from
+  # `claude setup-token`, uses a claude.ai subscription) or ANTHROPIC_API_KEY
+  # (Claude Platform, pay per use). If both are set the API key wins.
+  eval:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: validate
+    runs-on: ubuntu-latest
+    env:
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - name: Check out (SHA-256 repository)
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth 1 origin "$GITHUB_REF"
+          git checkout --quiet FETCH_HEAD
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Check a credential is present
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ] && [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "Set the CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY repository secret." >&2
+            exit 1
+          fi
+
+      - name: Run eval suite
+        run: |
+          claude plugin eval . \
+            --trust-plugin --no-publish --ablation none --judge-model sonnet \
+            --threshold "$EVAL_THRESHOLD" \
+            --json eval-results.json --report eval-report.html
+        env:
+          EVAL_THRESHOLD: "0.75"
+
+      - name: Upload eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: |
+            eval-report.html
+            eval-results.json
