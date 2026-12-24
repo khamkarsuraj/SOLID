@@ -5,6 +5,7 @@ on:
     branches: [main]
     tags: ["solid--v*"]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   validate:
@@ -51,7 +52,7 @@ jobs:
   # `claude setup-token`, uses a claude.ai subscription) or ANTHROPIC_API_KEY
   # (Claude Platform, pay per use). If both are set the API key wins.
   eval:
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     needs: validate
     runs-on: ubuntu-latest
     env:
@@ -83,15 +84,19 @@ jobs:
       - name: Run eval suite
         run: |
           claude plugin eval . \
-            --trust-plugin --no-publish --ablation none --judge-model sonnet \
+            --trust-plugin --no-publish --ablation none \
+            --model "$EVAL_MODEL" --judge-model sonnet \
             --threshold "$EVAL_THRESHOLD" \
             --json eval-results.json --report eval-report.html
         env:
           EVAL_THRESHOLD: "0.75"
+          # Pinned so scores are comparable across runs. Skill triggering
+          # varies by model; the plan default loaded isp on 0 of 3 runs.
+          EVAL_MODEL: "opus"
 
       - name: Upload eval report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: eval-report
           path: |

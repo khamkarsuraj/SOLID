@@ -19,3 +19,4 @@ __pycache__/
 
 # Eval runner output
 evals/results/
+eval-report*

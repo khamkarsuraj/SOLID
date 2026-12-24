@@ -54,6 +54,11 @@ Scores: each grader passes or fails, weighted (llm rubrics carry weight 2); a
 run's score is the weighted pass fraction; a case's score is the mean over its
 runs; the suite fails when any case is below `--threshold`.
 
+CI pins `--model opus` so scores are comparable from run to run; the plan's
+default model under a subscription token loaded the `isp` skill on none of three
+runs where Fable loaded it on all three. The eval job also has a
+`workflow_dispatch` trigger, so it can be run from the Actions tab without a tag.
+
 CI uses `--threshold 0.75`. With three runs per case that tolerates one missed
 grader in one run (a skill not loading once, or one judge disagreement) and
 still fails a case that misses on every run. The default threshold of 1.0 is
