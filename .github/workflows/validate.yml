@@ -1,0 +1,39 @@
+name: Validate plugin
+
+on:
+  push:
+    branches: [main]
+    tags: ["solid--v*"]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Check JSON manifests parse
+        run: |
+          for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json hooks/hooks.json; do
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" && echo "ok  $f"
+          done
+
+      - name: Validate plugin
+        run: claude plugin validate .
+
+      - name: Check tag matches plugin.json version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          tag_version="${GITHUB_REF_NAME#solid--v}"
+          file_version="$(node -p "require('./.claude-plugin/plugin.json').version")"
+          echo "tag: $tag_version  plugin.json: $file_version"
+          test "$tag_version" = "$file_version"
