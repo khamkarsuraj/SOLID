@@ -64,6 +64,7 @@
 (function () {
   var KEY = "solid-progress";
   var LESSONS = ["srp", "ocp", "lsp", "isp", "dip"];
+  var TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7"/></svg>';
   var NAMES = { srp: "Single Responsibility", ocp: "Open-Closed", lsp: "Liskov Substitution", isp: "Interface Segregation", dip: "Dependency Inversion" };
 
   function load() {
@@ -77,7 +78,20 @@
   function render() {
     var done = load();
     document.querySelectorAll("[data-lesson]").forEach(function (el) {
-      el.classList.toggle("done", done.indexOf(el.getAttribute("data-lesson")) >= 0);
+      var isDone = done.indexOf(el.getAttribute("data-lesson")) >= 0;
+      el.classList.toggle("done", isDone);
+      var tags = el.classList.contains("lesson-card") && el.querySelector(".tags");
+      if (tags) {
+        var tag = tags.querySelector(".done-tag");
+        if (isDone && !tag) {
+          tag = document.createElement("span");
+          tag.className = "tag ok done-tag";
+          tag.innerHTML = TICK + "Completed";
+          tags.appendChild(tag);
+        } else if (!isDone && tag) {
+          tag.remove();
+        }
+      }
     });
     var count = LESSONS.filter(function (l) { return done.indexOf(l) >= 0; }).length;
     document.querySelectorAll("[data-progress-count]").forEach(function (el) { el.textContent = count + " / 5"; });
@@ -96,7 +110,7 @@
     if (mark && page) {
       var isDone = done.indexOf(page) >= 0;
       mark.classList.toggle("done", isDone);
-      mark.textContent = isDone ? "\u2713 Completed (undo)" : "Mark lesson complete";
+      mark.innerHTML = isDone ? TICK + "Completed (undo)" : "Mark lesson complete";
     }
   }
 
