@@ -1,4 +1,4 @@
-# solid
+# SOLID
 
 A Claude Code plugin that makes Claude follow the SOLID principles when it writes, changes or reviews code. The five principles are reduced to ten checkable rules, each with a reason, a bad Python example, a good Python example and its exceptions.
 
