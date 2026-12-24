@@ -94,6 +94,17 @@ jobs:
           # varies by model; the plan default loaded isp on 0 of 3 runs.
           EVAL_MODEL: "opus"
 
+      - name: Write job summary
+        if: always()
+        run: |
+          if [ -f eval-results.json ]; then
+            node .github/scripts/eval-summary.js eval-results.json "$EVAL_THRESHOLD" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Eval suite did not produce eval-results.json" >> "$GITHUB_STEP_SUMMARY"
+          fi
+        env:
+          EVAL_THRESHOLD: "0.75"
+
       - name: Upload eval report
         if: always()
         uses: actions/upload-artifact@v5
