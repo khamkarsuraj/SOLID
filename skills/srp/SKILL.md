@@ -1,6 +1,6 @@
 ---
 name: srp
-description: Use when deciding where new code belongs, splitting a class or module, or when one class is changed by more than one team. Single Responsibility Principle rules S1 and S2.
+description: Use when deciding where new code belongs, splitting a class or module, when one class is changed by more than one team, or when two teams call the same helper function. Single Responsibility Principle rules S1 and S2.
 ---
 
 # Single Responsibility Principle

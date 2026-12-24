@@ -26,10 +26,12 @@ Read `references/rules.md` for the index of rules. Each principle has its own sk
 
 ## Steps
 
-1. Read the surrounding code first: which layer the file is in, who owns it, which interfaces already exist.
-2. Write the change following the rules.
-3. Check the change against each rule before saying it is done.
-4. Mention any rule broken on purpose, and why.
+1. Load every principle skill (`srp`, `ocp`, `lsp`, `isp`, `dip`) before writing the change. Open a skill's `references/rules.md` for any rule the change touches.
+2. Read the surrounding code: which layer the file is in, who owns it, which interfaces already exist.
+3. If the user's plan or draft breaks a rule, say so before writing code: name the rule by its ID (for example `O1`), explain the problem in one line, and give the compliant design as the main answer. Do not offer the rule-breaking version as a fallback unless the user asks for it.
+4. Write the change following the rules.
+5. Check the change against each rule before saying it is done.
+6. Mention any rule broken on purpose, by its ID, and why.
 
 ## Exceptions
 
