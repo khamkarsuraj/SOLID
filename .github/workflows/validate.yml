@@ -12,7 +12,14 @@ jobs:
     env:
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout initialises a SHA-1 repo on the runner, and this
+      # repository uses the SHA-256 object format, so its fetch fails.
+      - name: Check out (SHA-256 repository)
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth 1 origin "$GITHUB_REF"
+          git checkout --quiet FETCH_HEAD
 
       - uses: actions/setup-node@v4
         with:
